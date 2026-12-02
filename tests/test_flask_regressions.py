@@ -226,3 +226,17 @@ def test_employer_salary_fallback(app,low,high,expected):
         html=app.jinja_env.get_template('widgets/salary_range.html').render(job=dict(min_salary=low,max_salary=high,salary_currency='$',salary_time_unit='Yearly'))
     assert expected in html
     assert 'None' not in html
+
+
+@pytest.mark.parametrize('source,target', [
+    ('/blog/', '/blog'),
+    ('/pricing/', '/pricing'),
+    ('/ai/resume-screening', '/AI/resume-screening'),
+    ('/ai/candidate-matching', '/AI/candidate-matching'),
+    ('/ai/chatbots', '/AI/chatbots'),
+    ('/ai/recruitment-analytics', '/AI/recruitment-analytics'),
+])
+def test_public_url_variant_redirects_permanently(app, source, target):
+    response = app.test_client().get(source + '?utm_source=a%2Fb&x=1&x=2')
+    assert response.status_code == 301
+    assert response.location == target + '?utm_source=a%2Fb&x=1&x=2'

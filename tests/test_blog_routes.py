@@ -64,3 +64,9 @@ def test_redirect_target_renders(blog):
 def test_null_content_does_not_crash(blog):
  client,api=blog;api.get_post_by_slug.return_value={'title':'Article','content':None}
  assert client.get('/blog/existing').status_code==200
+
+
+def test_removed_blog_post_returns_gone(blog):
+ client, api = blog
+ assert client.get('/blog/graduation-is-must').status_code == 410
+ api.get_post_by_slug.assert_not_called()

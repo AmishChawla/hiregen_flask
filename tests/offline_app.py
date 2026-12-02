@@ -66,7 +66,7 @@ def build_app():
     selected = {'requires_any_permission','presentation_metadata','index','resources_index','features_index',
         'legacy_about','legacy_contact','legacy_privacy','legacy_signup','legacy_cost_per_hire',
         'legacy_recruiting_roi','legacy_turnover_cost','legacy_application_job_link','sitemap','sitemap_by_key',
-        'sitemap_xml','sitemap_pages','sitemap_blog','sitemap_resources','legacy_blog_slugs',
+        'redirect_public_url_variant','sitemap_xml','sitemap_pages','sitemap_blog','sitemap_resources','legacy_blog_slugs',
         'industry_jobs_rss_feed','jobs_search','employer_applicants_filter','employer_applicants_search',
         'company_details_by_company_subdomain','get_post_by_company_subdomain_and_slug'}
     nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in selected]

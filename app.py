@@ -5238,6 +5238,8 @@ def legacy_blog_slugs():
 @app.route("/blog/<slug>", methods=['GET', 'POST'])
 def read_post(slug):
     import html
+    if slug == 'graduation-is-must':
+        abort(410)
     legacy_slugs = legacy_blog_slugs()
     if slug in legacy_slugs:
         return redirect(url_for('read_post', slug=legacy_slugs[slug]), code=301)
@@ -5396,6 +5398,21 @@ def candidate_matching():
 @app.route('/features/ai-recruitment')
 def ai_recruitment():
     return render_template('features/ai_recruitment.html')
+
+@app.route('/blog/')
+@app.route('/pricing/')
+@app.route('/ai/resume-screening')
+@app.route('/ai/candidate-matching')
+@app.route('/ai/chatbots')
+@app.route('/ai/recruitment-analytics')
+def redirect_public_url_variant():
+    from urllib.parse import quote
+
+    path = request.path
+    destination = '/AI/' + path[len('/ai/'):] if path.startswith('/ai/') else path.rstrip('/')
+    query = quote(request.query_string, safe="!$&'()*+,-./:;=?@_%~[]")
+    return redirect(destination + ('?' + query if query else ''), code=301)
+
 
 @app.route('/AI/resume-screening')
 def ai_resume_screening():
@@ -5982,7 +5999,7 @@ def sitemap_blog():
             return Response('Blog sitemap temporarily unavailable', status=503, mimetype='text/plain')
         for post in posts:
             slug = post.get('slug')
-            if slug and slug not in legacy_slugs and slug not in ('.', '..') and '/' not in slug:
+            if slug and slug not in legacy_slugs and slug not in ('.', '..', 'graduation-is-must') and '/' not in slug:
                 paths.append('/blog/' + quote(slug, safe=''))
         if len(posts) < page_size:
             break
