@@ -22,9 +22,9 @@ def blog(monkeypatch):
  app=Flask(__name__);app.config['TESTING']=True
  app.jinja_loader=DictLoader({'read_cms_post.html':'{{post.title}}|{{post.content|safe}}'})
  api=SimpleNamespace(get_post_by_slug=Mock(return_value=None))
- node=next(n for n in ast.parse((ROOT/'app.py').read_text()).body if isinstance(n,ast.FunctionDef) and n.name=='read_post')
+ nodes=[n for n in ast.parse((ROOT/'app.py').read_text()).body if isinstance(n,ast.FunctionDef) and n.name in ('legacy_blog_slugs','read_post')]
  env=dict(app=app,api_calls=api,abort=abort,redirect=redirect,url_for=url_for,render_template=render_template)
- exec(compile(ast.Module(body=[node],type_ignores=[]),'isolated_blog_route','exec'),env)
+ exec(compile(ast.Module(body=nodes,type_ignores=[]),'isolated_blog_route','exec'),env)
  return app.test_client(),api
 
 @pytest.mark.parametrize('old,new',ALIASES.items())

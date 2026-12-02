@@ -26,17 +26,39 @@ def test_website_urls(value,expected):assert absolute_website_url(value)==expect
 @pytest.mark.parametrize('value',["https://https://invozone.com.hiregen.com/",'https://other.example/','https://bad_.hiregen.com/'])
 def test_sitemap_rejects_malformed_urls(value):assert public_hiregen_url(value) is None
 
-def test_sitemap_escapes_and_deduplicates(app):
-    app.api.get_sitemap_data.return_value={'companies':[{'url':'https://qa.hiregen.com/?a=1&b=2'},{'url':'https://https://broken/'}],'jobs':[],'posts':[]}
-    response=app.test_client().get('/sitemap.xml')
-    assert response.status_code==200
-    root=ET.fromstring(response.data)
-    urls=[n.text for n in root.findall('{*}url/{*}loc')]
-    assert 'https://qa.hiregen.com/?a=1&b=2' in urls
-    assert 'https://hiregen.test/aboutus' not in urls
-    assert len(urls)==len(set(urls))
-    # Production host is the only host emitted by real app configuration.
-    assert not any('broken' in u for u in urls)
+def test_main_sitemap_index(app):
+    client = app.test_client()
+    response = client.get('/sitemap.xml')
+    assert response.status_code == 200
+    assert response.mimetype == 'application/xml'
+    root = ET.fromstring(response.data)
+    assert root.tag.endswith('}sitemapindex')
+    assert [n.text for n in root.findall('{*}sitemap/{*}loc')] == [
+        'https://hiregen.com/sitemaps/pages.xml',
+        'https://hiregen.com/sitemaps/blog.xml',
+        'https://hiregen.com/sitemaps/resources.xml',
+        'https://hiregen.com/academy/sitemap.xml',
+    ]
+    pages = ET.fromstring(client.get('/sitemaps/pages.xml').data)
+    assert pages.find("{*}url[{*}loc='https://hiregen.com/pricing']") is not None
+    resources = ET.fromstring(client.get('/sitemaps/resources.xml').data)
+    assert resources.find("{*}url[{*}loc='https://hiregen.com/resources/cost-per-hire']") is not None
+    app.api.get_sitemap_data.assert_not_called()
+
+
+def test_blog_sitemap_uses_public_posts_and_excludes_redirects(app):
+    app.api.get_all_posts.return_value = [
+        {'slug': 'example?&'}, {'slug': 'what-is-recruitment'}, {'slug': 'example?&'},
+    ]
+    response = app.test_client().get('/sitemaps/blog.xml')
+    assert response.status_code == 200
+    root = ET.fromstring(response.data)
+    assert [n.text for n in root.findall('{*}url/{*}loc')] == [
+        'https://hiregen.com/blog/example%3F%26',
+    ]
+    app.api.get_all_posts.return_value = None
+    assert app.test_client().get('/sitemaps/blog.xml').status_code == 503
+
 
 def test_keyed_sitemap_escapes(app):
     app.api.get_sitemap_data.return_value={'jobs':[{'url':'https://qa.hiregen.com/jobs/a?x=1&y=2'}]}

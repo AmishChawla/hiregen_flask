@@ -25,7 +25,7 @@ from flask_wtf.csrf import CSRFProtect
 import openai
 from functools import wraps
 from flask_cors import CORS
-from web_helpers import absolute_website_url, public_hiregen_url, is_public_job, sitemap_entries
+from web_helpers import absolute_website_url, is_public_job, sitemap_entries
 import phonenumbers
 from phonenumbers.phonenumberutil import COUNTRY_CODE_TO_REGION_CODE
 from academy_routes import academy_bp
@@ -5226,15 +5226,19 @@ def admin_update_cms_post(post_id):
     return render_template('admin/admin_cms/cms_update_post.html', form=form, post_id=post_id, post=post)
 
 
-@app.route("/blog/<slug>", methods=['GET', 'POST'])
-def read_post(slug):
-    import html
-    legacy_slugs = {
+def legacy_blog_slugs():
+    return {
         'what-is-recruitment': 'what-is-recruitment-process-funnel-and-metrics-with-formulas',
         'best-ai-recruitment-software-2026': 'best-ai-recruitment-software-in-2026-ranked-and-compared',
         'ai-recruitment-statistics-2026': 'ai-recruitment-statistics-2026-50-data-points-every-hr-leader-needs',
         'what-is-an-ats-complete-guide-2026': 'what-is-an-ats-complete-guide-to-applicant-tracking-systems-2026',
     }
+
+
+@app.route("/blog/<slug>", methods=['GET', 'POST'])
+def read_post(slug):
+    import html
+    legacy_slugs = legacy_blog_slugs()
     if slug in legacy_slugs:
         return redirect(url_for('read_post', slug=legacy_slugs[slug]), code=301)
 
@@ -5914,7 +5918,7 @@ def sitemap_by_key(sitemap_key):
     if sitemap_key == 'academy':
         return send_file('templates/academy_sitemap.xml', mimetype='application/xml')
     if sitemap_key == 'pages':
-        return sitemap()
+        return sitemap_pages()
     if sitemap_key not in ('companies', 'jobs', 'posts'):
         abort(404)
     data = api_calls.get_sitemap_data() or {}
@@ -5930,42 +5934,68 @@ def sitemap_by_key(sitemap_key):
     return Response(ET.tostring(root, encoding='utf-8', xml_declaration=True), mimetype='application/xml')
 
 
-@app.route('/sitemap.xml')
-def sitemap():
+def sitemap_xml(root_name, entry_name, paths):
     namespace = 'http://www.sitemaps.org/schemas/sitemap/0.9'
     ET.register_namespace('', namespace)
-    root = ET.Element('{%s}urlset' % namespace)
-    try:
-        data = api_calls.get_sitemap_data() or {}
-    except Exception:
-        app.logger.exception('Unable to load dynamic sitemap entries')
-        data = {}
-    entries = [entry for key in ('companies', 'jobs', 'posts') for entry in (data.get(key) or [])]
-    public_endpoints = ['index', 'about_us', 'homepage_contactus_submission', 'privacy_policy',
-                        'terms_of_service', 'faqs', 'all_companies', 'all_cms_post', 'resources_index',
-                        'resources_cost_per_hire', 'resources_time_to_hire', 'resources_recruitment_roi',
-                        'resources_attrition_cost', 'resources_job_board_effectiveness', 'academy.index',
-                        'rss_feeds_index', 'features_index']
-    for endpoint in public_endpoints:
-        if endpoint in app.view_functions:
-            entries.append({'url': url_for(endpoint, _external=True, _scheme='https')})
-    from resource_pages import CALCULATORS
-    entries.extend({'url': 'https://hiregen.com/' + slug} for slug in CALCULATORS)
-    entries.append({'url': 'https://hiregen.com/headcount-planning-template'})
-    seen = set()
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        location = public_hiregen_url(entry.get('url'))
-        if not location or location in seen:
-            continue
-        seen.add(location)
-        node = ET.SubElement(root, '{%s}url' % namespace)
-        ET.SubElement(node, '{%s}loc' % namespace).text = location
-        for field in ('lastmod', 'priority'):
-            if entry.get(field) is not None:
-                ET.SubElement(node, '{%s}%s' % (namespace, field)).text = str(entry[field])
-    return Response(ET.tostring(root, encoding='utf-8', xml_declaration=True), mimetype='application/xml')
+    root = ET.Element(f'{{{namespace}}}{root_name}')
+    for path in dict.fromkeys(paths):
+        entry = ET.SubElement(root, f'{{{namespace}}}{entry_name}')
+        ET.SubElement(entry, f'{{{namespace}}}loc').text = 'https://hiregen.com' + path
+    return Response(ET.tostring(root, encoding='utf-8', xml_declaration=True),
+                    mimetype='application/xml')
+
+
+@app.route('/sitemap.xml')
+def sitemap():
+    return sitemap_xml('sitemapindex', 'sitemap', (
+        '/sitemaps/pages.xml', '/sitemaps/blog.xml', '/sitemaps/resources.xml',
+        '/academy/sitemap.xml',
+    ))
+
+
+@app.route('/sitemaps/pages.xml')
+def sitemap_pages():
+    return sitemap_xml('urlset', 'url', (
+        '/', '/pricing',
+        '/products/recruitment-software', '/products/applicant-tracking',
+        '/products/recruitment-crm', '/products/staffing-software', '/products/job-board',
+        '/AI/resume-screening', '/AI/candidate-matching', '/AI/recruitment-analytics',
+        '/AI-tools/ai-interview', '/AI-tools/recruitment-chatbots', '/AI-tools/ai-agents',
+        '/services/resume-parsing', '/services/candidate-screening',
+        '/services/interview-scheduling', '/services/career-site', '/services/ai-recruitment',
+        '/calculators', '/blog', '/aboutus', '/contactus', '/faqs', '/companies',
+        '/privacy-policy', '/terms-of-service',
+    ))
+
+
+@app.route('/sitemaps/blog.xml')
+def sitemap_blog():
+    from urllib.parse import quote
+
+    paths = []
+    legacy_slugs = legacy_blog_slugs()
+    # The public listing API already filters to published posts.
+    page_size = 100
+    for skip in range(0, 50000, page_size):
+        posts = api_calls.get_all_posts(skip=skip, limit=page_size)
+        if not isinstance(posts, list):
+            return Response('Blog sitemap temporarily unavailable', status=503, mimetype='text/plain')
+        for post in posts:
+            slug = post.get('slug')
+            if slug and slug not in legacy_slugs and slug not in ('.', '..') and '/' not in slug:
+                paths.append('/blog/' + quote(slug, safe=''))
+        if len(posts) < page_size:
+            break
+    return sitemap_xml('urlset', 'url', paths)
+
+
+@app.route('/sitemaps/resources.xml')
+def sitemap_resources():
+    return sitemap_xml('urlset', 'url', (
+        '/resources/cost-per-hire', '/resources/time-to-hire',
+        '/resources/recruitment-roi', '/resources/attrition-cost',
+        '/resources/job-board-effectiveness',
+    ))
 
 
 @app.route('/robots.txt')
