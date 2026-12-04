@@ -1,0 +1,59 @@
+{% extends 'admin/newsletters/layout.html' %}
+{% block newsletter_content %}
+<header class="nl-heading">
+    <div><h1>Newsletter Manager</h1><p>Compose, preview, and manage emails from HireGen.</p></div>
+    <a class="nl-button nl-primary" href="{{ url_for('newsletter_admin.editor') }}"><span aria-hidden="true">＋</span> Create newsletter</a>
+</header>
+<div class="nl-test-banner">
+    <span class="nl-test-icon" aria-hidden="true">↗</span>
+    {% if test_mode %}
+    <p><strong>Test mode is active</strong><br>Newsletter sends go only to the designated test inbox.</p>
+    {% else %}
+    <p><strong>Live sending is active</strong><br>Confirmed sends go to real accounts in the selected audience.</p>
+    {% endif %}
+</div>
+<section class="nl-card nl-library" aria-labelledby="nl-library-title">
+    <div class="nl-card-head">
+        <div><h2 id="nl-library-title">Saved newsletters <span class="nl-count">{{ newsletters|length }}</span></h2></div>
+        {% if newsletters %}
+        <div class="nl-filters">
+            <label><span class="nl-sr">Search newsletters</span><input id="newsletter-search" type="search" placeholder="Search newsletters"></label>
+            <label><span class="nl-sr">Filter by lock status</span><select id="newsletter-filter"><option value="">All statuses</option><option value="unlocked">Unlocked</option><option value="locked">Locked</option></select></label>
+        </div>
+        {% endif %}
+    </div>
+    {% if newsletters %}
+    <div class="nl-table-wrap">
+        <table class="nl-table">
+            <thead><tr><th scope="col">Newsletter</th><th scope="col">Status</th><th scope="col">Last send</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+            {% for item in newsletters %}
+            <tr data-newsletter-row data-locked="{{ 'locked' if item.locked else 'unlocked' }}">
+                <td data-label="Newsletter"><div class="nl-row-name">
+                    <div class="nl-row-icon" aria-hidden="true">✉</div>
+                    <div><a class="nl-title-link" data-search-title href="{{ url_for('newsletter_admin.editor', newsletter_id=item.id) }}">{{ item.title }}</a><div class="nl-muted" data-search-subject>{{ item.subject }}</div></div>
+                </div></td>
+                <td data-label="Status"><span class="nl-pill {{ 'nl-pill-locked' if item.locked else 'nl-pill-open' }}">{{ 'Locked' if item.locked else 'Unlocked' }}</span></td>
+                <td data-label="Last send">
+                    {% if item.last_send %}
+                    <a class="nl-result-link" href="{{ url_for('newsletter_admin.send_result', send_id=item.last_send.id) }}">{{ item.last_send.status|capitalize }}{{ ' (test)' if item.last_send.recipient else '' }} <span aria-hidden="true">↗</span></a>
+                    {% else %}<span class="nl-muted">No sends yet</span>{% endif %}
+                </td>
+                <td data-label="Actions">
+                    <div class="nl-row-actions">
+                        <button class="nl-button nl-quiet" type="button" data-action="lock" data-id="{{ item.id }}" data-locked="{{ 'false' if item.locked else 'true' }}" aria-label="{{ 'Unlock' if item.locked else 'Lock' }} {{ item.title }}">{{ 'Unlock' if item.locked else 'Lock' }}</button>
+                        <button class="nl-button nl-quiet nl-delete" type="button" data-action="delete" data-id="{{ item.id }}" data-title="{{ item.title }}" aria-label="Delete {{ item.title }}">Delete</button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p id="newsletter-empty-search" class="nl-empty" role="status" hidden>No newsletters match your filters.</p>
+    <p class="nl-sr" id="newsletter-search-count" role="status"></p>
+    {% else %}
+    <div class="nl-empty"><h3>No newsletters yet</h3><p>Create a newsletter to start writing your first email.</p><a class="nl-button nl-primary" href="{{ url_for('newsletter_admin.editor') }}">Create newsletter</a></div>
+    {% endif %}
+</section>
+{% endblock %}

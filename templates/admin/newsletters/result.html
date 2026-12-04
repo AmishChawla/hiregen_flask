@@ -1,0 +1,37 @@
+{% extends 'admin/newsletters/layout.html' %}
+{% block newsletter_title %}{{ 'Test send results' if result.recipient else 'Send results' }}{% endblock %}
+{% block newsletter_content %}
+{% set descriptions = {
+    'sending': ('Sending', 'We’ll update this page as the provider accepts messages.'),
+    'sent': ('Test email sent' if result.recipient else 'Newsletter sent', 'The email provider accepted your message.'),
+    'failed': ('Send failed', 'The email provider did not accept the message.'),
+    'partial': ('Some messages failed', 'Review the accepted and failed counts below.'),
+    'unconfirmed': ('Send unconfirmed', 'Check the send status before retrying.')
+} %}
+{% set state = descriptions.get(result.status, ('Send status unavailable', 'Return to the manager to check again.')) %}
+<a class="nl-back" href="{{ url_for('newsletter_admin.manager') }}">← All newsletters</a>
+<header class="nl-heading">
+    <div><h1>{{ 'Test send results' if result.recipient else 'Send results' }}</h1><p>{{ result.title }}</p></div>
+    {% if result.newsletter_id %}<a class="nl-button nl-secondary" href="{{ url_for('newsletter_admin.editor', newsletter_id=result.newsletter_id) }}">Open newsletter</a>{% endif %}
+</header>
+<section class="nl-card nl-results" id="newsletter-result" data-id="{{ result.id }}" data-status="{{ result.status }}" aria-labelledby="nl-result-title">
+    <div class="nl-result-state">
+        <span class="nl-status-icon nl-status-{{ result.status }}" aria-hidden="true">{{ '✓' if result.status == 'sent' else ('…' if result.status == 'sending' else '!') }}</span>
+        <div><h2 id="nl-result-title">{{ state[0] }}</h2><p>{{ state[1] }}</p></div>
+    </div>
+    <div class="nl-progress">
+        <div><strong>Send progress</strong><span data-processed>{{ result.sent + result.failed }} of {{ result.total }} processed</span></div>
+        <progress aria-label="Processed recipients" value="{{ result.sent + result.failed }}" max="{{ result.total }}"></progress>
+        <p class="nl-sr" role="status">{{ result.sent }} of {{ result.total }} accepted by the email provider. {{ result.failed }} failed.</p>
+    </div>
+    <dl class="nl-metrics">
+        <div><dt>Accepted</dt><dd data-accepted>{{ result.sent }}</dd></div>
+        <div><dt>Failed</dt><dd data-failed>{{ result.failed }}</dd></div>
+        <div><dt>Accounts matched</dt><dd>{{ result.audience_count }}</dd></div>
+    </dl>
+    <dl class="nl-send-meta">
+        {% if result.recipient %}<div><dt>Test recipient</dt><dd>{{ result.recipient }}</dd></div>{% endif %}
+        <div><dt>Selected audience</dt><dd>{{ result.audiences|map('replace', 'jobseekers', 'job seekers')|map('capitalize')|join(', ') }}</dd></div>
+    </dl>
+</section>
+{% endblock %}

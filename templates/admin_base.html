@@ -126,6 +126,14 @@
             Demo Logs
           </a>
         </li>
+        {% if current_user.role == 'admin' %}
+        <li>
+          <a href="{{ url_for('newsletter_admin.manager') }}" {% if request.blueprint == 'newsletter_admin' %}aria-current="page"{% endif %} class="flex h-8 items-center gap-4 rounded-full p-2 text-sm {{ 'bg-slate-200 font-medium text-slate-900' if request.blueprint == 'newsletter_admin' else 'text-gray-700 hover:bg-slate-100' }}">
+            <svg class="size-6 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            Newsletter
+          </a>
+        </li>
+        {% endif %}
         <div class="text-xs/6 font-semibold text-gray-400">CMS</div>
 
               <li>
@@ -228,7 +236,7 @@
   <div class="lg:pl-64 flex-1">
     <!-- Navbar -->
 <header class="sticky top-0 z-40 flex h-16 items-center bg-slate-50 border-b border-gray-200 px-6">
-  <button type="button" class="lg:hidden -m-2.5 p-2.5 text-gray-700">
+  <button type="button" id="open-mobile-sidebar" aria-controls="mobile-sidebar" aria-expanded="false" class="lg:hidden -m-2.5 p-2.5 text-gray-700">
     <span class="sr-only">Open sidebar</span>
     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
@@ -321,6 +329,14 @@
             Settings
           </a>
         </li>
+        {% if current_user.role == 'admin' %}
+        <li>
+          <a href="{{ url_for('newsletter_admin.manager') }}" {% if request.blueprint == 'newsletter_admin' %}aria-current="page"{% endif %} class="flex h-8 items-center gap-4 rounded-full p-2 text-sm {{ 'bg-slate-200 font-medium text-slate-900' if request.blueprint == 'newsletter_admin' else 'text-gray-700 hover:bg-slate-100' }}">
+            <svg class="size-6 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            Newsletter
+          </a>
+        </li>
+        {% endif %}
       </ul>
     </nav>
   </aside>
@@ -329,15 +345,24 @@
 <script>
   // Toggle mobile sidebar
   const mobileSidebar = document.getElementById('mobile-sidebar');
-  const openSidebarButton = document.querySelector('.lg:hidden');
+  const openSidebarButton = document.getElementById('open-mobile-sidebar');
   const closeSidebarButton = document.getElementById('close-mobile-sidebar');
 
   openSidebarButton.addEventListener('click', () => {
     mobileSidebar.classList.remove('hidden');
+    openSidebarButton.setAttribute('aria-expanded', 'true');
+    closeSidebarButton.focus();
   });
 
-  closeSidebarButton.addEventListener('click', () => {
+  function closeMobileSidebar() {
     mobileSidebar.classList.add('hidden');
+    openSidebarButton.setAttribute('aria-expanded', 'false');
+    openSidebarButton.focus();
+  }
+
+  closeSidebarButton.addEventListener('click', closeMobileSidebar);
+  mobileSidebar.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMobileSidebar();
   });
 </script>
 </body>

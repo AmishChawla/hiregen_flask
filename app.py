@@ -29,6 +29,7 @@ from web_helpers import absolute_website_url, is_public_job, sitemap_entries
 import phonenumbers
 from phonenumbers.phonenumberutil import COUNTRY_CODE_TO_REGION_CODE
 from academy_routes import academy_bp
+from newsletter_admin import newsletter_admin
 from resource_pages import resource_pages
 
 app = Flask(__name__)
@@ -41,6 +42,7 @@ def presentation_metadata():
             'canonical_url': request.base_url}
 
 app.register_blueprint(academy_bp)
+app.register_blueprint(newsletter_admin)
 app.register_blueprint(resource_pages)
 CORS(app, resources={r"/static/*": {"origins": "*"}})
 app.config['SECRET_KEY'] = 'your_secret_key'

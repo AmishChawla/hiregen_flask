@@ -1,0 +1,22 @@
+{% extends 'admin_base.html' %}
+{% block title %}{% block newsletter_title %}Newsletter Manager{% endblock %} · HireGen{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/newsletter_admin.css') }}">
+{% endblock %}
+{% block content %}
+<section class="nl-page" data-newsletter-page data-base="{{ url_for('newsletter_admin.manager') }}" data-csrf="{{ newsletter_csrf() }}">
+    <p id="newsletter-notice" class="nl-error" role="alert" tabindex="-1" hidden></p>
+    {% block newsletter_content %}{% endblock %}
+    <dialog id="newsletter-confirm" class="nl-dialog nl-confirm" aria-labelledby="newsletter-confirm-title">
+        <form method="dialog">
+            <h2 id="newsletter-confirm-title"></h2>
+            <p data-confirm-description></p>
+            <div class="nl-actions">
+                <button class="nl-button nl-secondary" value="cancel" autofocus>Cancel</button>
+                <button class="nl-button nl-primary" value="confirm" data-confirm-action></button>
+            </div>
+        </form>
+    </dialog>
+</section>
+<script defer src="{{ url_for('static', filename='js/newsletter_admin.js') }}"></script>
+{% endblock %}

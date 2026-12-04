@@ -1,0 +1,90 @@
+{% extends 'admin/newsletters/layout.html' %}
+{% block newsletter_title %}{{ 'Edit newsletter' if item else 'Create newsletter' }}{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+<script defer src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+{% endblock %}
+{% block newsletter_content %}
+<a class="nl-back" href="{{ url_for('newsletter_admin.manager') }}">← All newsletters</a>
+<header class="nl-heading">
+    <div><h1>{{ item.title if item else 'Create newsletter' }}</h1><p>{{ 'Edit your content, audience, and attachments.' if item else 'Write an email and save it for later.' }}</p></div>
+    {% if item %}<span class="nl-pill {{ 'nl-pill-locked' if item.locked else 'nl-pill-open' }}">{{ 'Locked' if item.locked else 'Unlocked' }}</span>{% endif %}
+</header>
+<script id="saved-newsletter" type="application/json">{{ item|tojson }}</script>
+<form id="newsletter-form"></form>
+<div class="nl-editor-grid">
+    <div class="nl-stack">
+        <section class="nl-card nl-panel" aria-labelledby="nl-details">
+            <h2 id="nl-details">Newsletter details</h2>
+            <div class="nl-fields">
+                <label class="nl-field">Internal title <input form="newsletter-form" name="title" required maxlength="200" value="{{ item.title if item else '' }}" placeholder="e.g. December hiring update"></label>
+                <label class="nl-field">Email subject <input form="newsletter-form" name="subject" required maxlength="200" value="{{ item.subject if item else '' }}" placeholder="What recipients see in their inbox"></label>
+                <label class="nl-field">Internal description <span class="nl-muted">Optional</span>
+                    <textarea form="newsletter-form" name="description" rows="2" maxlength="5000" placeholder="Add a note about this newsletter">{{ item.description if item else '' }}</textarea>
+                </label>
+            </div>
+        </section>
+        <section class="nl-card nl-panel" aria-labelledby="body-label">
+            <h2 id="body-label">Email body</h2>
+            <div class="nl-editor-wrap">
+                <div id="newsletter-editor"></div>
+                <p id="editor-fallback" hidden>The rich-text editor could not load. You can enter HTML below.</p>
+                <textarea form="newsletter-form" name="body" aria-label="Email body HTML" rows="10">{{ item.body if item else '' }}</textarea>
+            </div>
+            <div class="nl-attachment">
+                <label class="nl-field">Attachment <span class="nl-muted">Optional · up to 5 MB</span>
+                    <input form="newsletter-form" name="attachment" type="file">
+                </label>
+                {% if item and item.attachment_name %}
+                <div class="nl-file"><span>{{ item.attachment_name }}</span><label><input form="newsletter-form" type="checkbox" name="remove_attachment"> Remove</label></div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+    <aside class="nl-stack" aria-label="Audience and sending">
+        <section class="nl-card nl-panel">
+            <fieldset class="nl-audience">
+                <legend>Audience</legend>
+                <p class="nl-muted">Select which roles this newsletter is for.</p>
+                <label class="nl-audience-option"><input form="newsletter-form" type="checkbox" name="audiences" value="recruiters" {{ 'checked' if item and 'recruiters' in item.audiences }}><span><strong>Recruiters</strong><small>All recruiter accounts</small></span></label>
+                <label class="nl-audience-option"><input form="newsletter-form" type="checkbox" name="audiences" value="jobseekers" {{ 'checked' if item and 'jobseekers' in item.audiences }}><span><strong>Job Seekers</strong><small>All job seeker accounts</small></span></label>
+                <label class="nl-audience-option nl-unavailable"><input type="checkbox" disabled><span><strong>CRM Leads</strong><small>Unavailable until CRM is added</small></span></label>
+            </fieldset>
+        </section>
+        <section class="nl-card nl-panel nl-send-panel">
+            <h2>{{ 'Test send' if test_mode else 'Send newsletter' }}</h2>
+            {% if not item %}
+            <p class="nl-muted">Save this newsletter before sending.</p>
+            {% elif item.locked %}
+            <p class="nl-muted">Unlock this newsletter before sending.</p>
+            <button class="nl-button nl-secondary" type="button" data-action="lock" data-id="{{ item.id }}" data-locked="false">Unlock newsletter</button>
+            {% else %}
+            <form id="newsletter-send">
+                <p id="send-help" class="nl-muted" aria-live="polite">{{ 'Only the test inbox receives a copy.' if test_mode else 'This sends to real accounts in your selected audience.' }}</p>
+                <button type="submit" class="nl-button nl-primary nl-full">{{ 'Send test' if test_mode else 'Send newsletter' }}</button>
+                <button class="nl-button nl-quiet nl-full" type="button" data-action="lock" data-id="{{ item.id }}" data-locked="true">Lock newsletter</button>
+            </form>
+            {% endif %}
+        </section>
+    </aside>
+    <div class="nl-actions nl-editor-actions">
+        <button type="button" id="show-preview" class="nl-button nl-secondary">Preview email</button>
+        <button type="submit" form="newsletter-form" id="newsletter-save" class="nl-button nl-primary">Save newsletter</button>
+    </div>
+</div>
+<dialog id="newsletter-preview" class="nl-dialog nl-preview" aria-labelledby="nl-preview-title">
+    <header>
+        <div><h2 id="nl-preview-title">Email preview</h2><p>Switch layouts to check how your message fits.</p></div>
+        <form method="dialog"><button class="nl-button nl-secondary" autofocus>Close</button></form>
+    </header>
+    <div class="nl-preview-toolbar">
+        <div><span class="nl-muted">Subject</span><strong data-preview-subject></strong><small data-preview-attachment></small></div>
+        <div class="nl-device-switch" role="group" aria-label="Preview device">
+            <button type="button" data-width="390px" aria-pressed="false">Mobile</button>
+            <button type="button" data-width="900px" aria-pressed="true">Laptop</button>
+        </div>
+    </div>
+    <div class="nl-preview-stage"><iframe title="Newsletter email preview" sandbox="" referrerpolicy="no-referrer" style="width:900px"></iframe></div>
+</dialog>
+{% endblock %}
