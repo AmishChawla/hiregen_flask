@@ -69,14 +69,14 @@
         </section>
     </aside>
     <div class="nl-actions nl-editor-actions">
-        <button type="button" id="show-preview" aria-controls="newsletter-preview" aria-expanded="false" class="nl-button nl-secondary">Preview email</button>
+        <button type="button" id="show-preview" aria-haspopup="dialog" aria-controls="newsletter-preview" class="nl-button nl-secondary">Preview email</button>
         <button type="submit" form="newsletter-form" id="newsletter-save" class="nl-button nl-primary">Save newsletter</button>
     </div>
 </div>
-<section id="newsletter-preview" class="nl-card nl-preview nl-live-preview" aria-labelledby="nl-preview-title" hidden>
+<dialog id="newsletter-preview" class="nl-dialog nl-preview" aria-labelledby="nl-preview-title">
     <header>
-        <div><h2 id="nl-preview-title">Email preview</h2><p>Updates as you edit your draft.</p></div>
-        <button type="button" class="nl-button nl-secondary" data-close-preview>Close preview</button>
+        <div><h2 id="nl-preview-title">Email preview</h2><p>Preview of your current draft.</p></div>
+        <form method="dialog"><button class="nl-button nl-secondary" autofocus>Close preview</button></form>
     </header>
     <div class="nl-preview-toolbar">
         <div><span class="nl-muted">Subject</span><strong data-preview-subject></strong><small data-preview-attachment></small></div>
@@ -90,5 +90,5 @@
         <p class="nl-preview-empty" data-preview-empty hidden>Add an email body to see how it will look to recipients.</p>
         <iframe title="Newsletter email preview" sandbox="" referrerpolicy="no-referrer" style="width:900px" hidden></iframe>
     </div>
-</section>
+</dialog>
 {% endblock %}

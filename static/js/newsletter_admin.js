@@ -122,66 +122,38 @@ if (editor) {
     const previewButton = document.querySelector("#show-preview");
     const previewStatus = dialog.querySelector("[data-preview-status]");
     const deviceButtons = dialog.querySelectorAll("[data-width]");
-    let previewTimer;
     let previewRevision = 0;
 
-    function refreshPreview(delay = 0) {
-        clearTimeout(previewTimer);
+    previewButton.addEventListener("click", async () => {
         const revision = ++previewRevision;
-        dialog.querySelector("[data-preview-subject]").textContent = form.elements.subject.value.trim() || "No subject yet";
-        dialog.querySelector("[data-preview-attachment]").textContent = attachment.files[0]?.name ||
-            (form.elements.remove_attachment?.checked ? "" : saved?.attachment_name || "");
         const body = currentBody();
         const content = document.createElement("template");
         content.innerHTML = body;
         const hasContent = Boolean(content.content.textContent.trim() || content.content.querySelector("img[src], hr"));
+
+        dialog.querySelector("[data-preview-subject]").textContent = form.elements.subject.value.trim() || "No subject yet";
+        dialog.querySelector("[data-preview-attachment]").textContent = attachment.files[0]?.name ||
+            (form.elements.remove_attachment?.checked ? "" : saved?.attachment_name || "");
         emptyPreview.hidden = hasContent;
-        frame.hidden = !hasContent || !frame.hasAttribute("srcdoc");
-        for (const toggle of deviceButtons) toggle.disabled = !hasContent;
-        previewStatus.textContent = hasContent ? "Updating preview…" : "";
-        if (!hasContent) {
-            frame.removeAttribute("srcdoc");
-            return;
+        frame.hidden = true;
+        frame.removeAttribute("srcdoc");
+        for (const toggle of deviceButtons) toggle.disabled = true;
+        previewStatus.textContent = hasContent ? "Loading preview…" : "";
+        dialog.showModal();
+
+        if (!hasContent) return;
+        try {
+            const result = await newsletterRequest(`${dataUrl}/preview`, "POST", { body });
+            if (!dialog.open || revision !== previewRevision) return;
+            frame.srcdoc = result.html;
+            frame.hidden = false;
+            for (const toggle of deviceButtons) toggle.disabled = false;
+            previewStatus.textContent = "";
+        } catch (error) {
+            if (!dialog.open || revision !== previewRevision) return;
+            previewStatus.textContent = error.message || "Could not load the preview.";
         }
-        previewTimer = setTimeout(async () => {
-            try {
-                const result = await newsletterRequest(`${dataUrl}/preview`, "POST", { body });
-                if (revision !== previewRevision) return;
-                frame.srcdoc = result.html;
-                frame.hidden = false;
-                previewStatus.textContent = "";
-            } catch (error) {
-                if (revision !== previewRevision) return;
-                previewStatus.textContent = error.message || "Could not update the preview.";
-            }
-        }, delay);
-    }
-
-    function setPreviewOpen(open) {
-        dialog.hidden = !open;
-        previewButton.setAttribute("aria-expanded", String(open));
-        if (open) {
-            refreshPreview();
-            dialog.scrollIntoView({ block: "start" });
-        } else {
-            clearTimeout(previewTimer);
-            previewRevision += 1;
-            previewButton.focus();
-        }
-    }
-
-    previewButton.addEventListener("click", () => setPreviewOpen(dialog.hidden));
-    dialog.querySelector("[data-close-preview]").addEventListener("click", () => setPreviewOpen(false));
-
-    function updateOpenPreview() {
-        if (!dialog.hidden) refreshPreview(200);
-    }
-
-    if (quill) quill.on("text-change", updateOpenPreview);
-    else fallback.addEventListener("input", updateOpenPreview);
-    form.elements.subject.addEventListener("input", updateOpenPreview);
-    attachment.addEventListener("change", updateOpenPreview);
-    form.elements.remove_attachment?.addEventListener("change", updateOpenPreview);
+    });
 
     for (const button of dialog.querySelectorAll("[data-width]")) {
         button.addEventListener("click", () => {
