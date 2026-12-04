@@ -85,6 +85,9 @@
             <button type="button" data-width="900px" aria-pressed="true">Laptop</button>
         </div>
     </div>
-    <div class="nl-preview-stage"><iframe title="Newsletter email preview" sandbox="" referrerpolicy="no-referrer" style="width:900px"></iframe></div>
+    <div class="nl-preview-stage">
+        <p class="nl-preview-empty" data-preview-empty hidden>Add an email body to see how it will look to recipients.</p>
+        <iframe title="Newsletter email preview" sandbox="" referrerpolicy="no-referrer" style="width:900px" hidden></iframe>
+    </div>
 </dialog>
 {% endblock %}

@@ -53,7 +53,7 @@
     <p id="newsletter-empty-search" class="nl-empty" role="status" hidden>No newsletters match your filters.</p>
     <p class="nl-sr" id="newsletter-search-count" role="status"></p>
     {% else %}
-    <div class="nl-empty"><h3>No newsletters yet</h3><p>Create a newsletter to start writing your first email.</p><a class="nl-button nl-primary" href="{{ url_for('newsletter_admin.editor') }}">Create newsletter</a></div>
+    <div class="nl-empty"><h3>No newsletters yet</h3><p>Create a newsletter to start writing your first email.</p></div>
     {% endif %}
 </section>
 {% endblock %}

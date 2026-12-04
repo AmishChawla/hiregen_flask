@@ -111,19 +111,33 @@ if (editor) {
     const currentBody = () => quill ? quill.getSemanticHTML() : fallback.value;
     const dialog = document.querySelector("#newsletter-preview");
     const frame = dialog.querySelector("iframe");
+    const emptyPreview = dialog.querySelector("[data-preview-empty]");
     const attachment = form.elements.attachment;
     const save = document.querySelector("#newsletter-save");
 
-    document.querySelector("#show-preview").addEventListener("click", async () => {
+    const previewButton = document.querySelector("#show-preview");
+    previewButton.addEventListener("click", async () => {
+        previewButton.disabled = true;
         try {
-            const result = await newsletterRequest(`${dataUrl}/preview`, "POST", { body: currentBody() });
+            const body = currentBody();
+            const content = document.createElement("template");
+            content.innerHTML = body;
+            const hasContent = Boolean(content.content.textContent.trim() || content.content.querySelector("img[src], hr"));
+            emptyPreview.hidden = hasContent;
+            frame.hidden = !hasContent;
+            for (const toggle of dialog.querySelectorAll("[data-width]")) toggle.disabled = !hasContent;
+            if (hasContent) {
+                const result = await newsletterRequest(`${dataUrl}/preview`, "POST", { body });
+                frame.srcdoc = result.html;
+            }
             dialog.querySelector("[data-preview-subject]").textContent = form.elements.subject.value || "No subject yet";
             dialog.querySelector("[data-preview-attachment]").textContent = attachment.files[0]?.name ||
                 (form.elements.remove_attachment?.checked ? "" : saved?.attachment_name || "");
-            frame.srcdoc = result.html;
             dialog.showModal();
         } catch (error) {
             showError(error);
+        } finally {
+            previewButton.disabled = false;
         }
     });
 

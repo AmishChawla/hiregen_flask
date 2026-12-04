@@ -1,7 +1,7 @@
 {% extends 'admin_base.html' %}
 {% block title %}{% block newsletter_title %}Newsletter Manager{% endblock %} · HireGen{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/newsletter_admin.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/newsletter_admin.css', v='2') }}">
 {% endblock %}
 {% block content %}
 <section class="nl-page" data-newsletter-page data-base="{{ url_for('newsletter_admin.manager') }}" data-csrf="{{ newsletter_csrf() }}">
@@ -18,5 +18,5 @@
         </form>
     </dialog>
 </section>
-<script defer src="{{ url_for('static', filename='js/newsletter_admin.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/newsletter_admin.js', v='2') }}"></script>
 {% endblock %}
