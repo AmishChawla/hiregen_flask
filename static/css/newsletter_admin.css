@@ -121,6 +121,9 @@
 .nl-confirm { width: min(460px, calc(100% - 28px)); padding: 23px; }
 .nl-confirm p { margin: 12px 0 21px; color: var(--nl-muted); }
 .nl-preview { width: min(1000px, calc(100% - 28px)); }
+.nl-live-preview { width: 100%; margin-top: 24px; scroll-margin-top: 84px; overflow: hidden; }
+.nl-preview-status { margin: 0; padding: 8px 20px; color: var(--nl-muted); }
+.nl-preview-status:empty { display: none; }
 .nl-preview header, .nl-preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 20px; border-bottom: 1px solid var(--nl-line); }
 .nl-preview header p { margin: 4px 0 0; color: var(--nl-muted); }
 .nl-preview-toolbar strong { display: block; overflow-wrap: anywhere; }
