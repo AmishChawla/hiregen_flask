@@ -1,0 +1,35 @@
+{% extends 'admin_base.html' %}
+{% block title %}{{ page_title }} · HireGen Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/crm_admin.css', v='3') }}">{% endblock %}
+{% block content %}
+<section class="crm-page">
+    <header class="crm-masthead">
+        <nav class="crm-breadcrumb" aria-label="Breadcrumb">
+            {% if request.endpoint == 'crm_admin.leads' %}
+            <span aria-current="page">CRM</span>
+            {% else %}
+            <a href="{{ url_for('crm_admin.leads') }}">CRM</a><span aria-hidden="true">/</span>
+            <span aria-current="page">{{ section_title }}</span>
+            {% endif %}
+        </nav>
+        <div class="crm-heading">
+            <div><h1>{{ page_title }}</h1><p>{{ page_description }}</p></div>
+            {% if request.endpoint != 'crm_admin.detail' %}
+            <a class="crm-button crm-primary" href="{{ url_for('crm_admin.detail') }}"><span aria-hidden="true">＋</span> New lead</a>
+            {% elif lead_id and item.stage in stages %}
+            <span class="crm-badge crm-hero-stage" data-stage="{{ item.stage }}">{{ stages[item.stage] }}</span>
+            {% endif %}
+        </div>
+        <nav class="crm-tabs" aria-label="CRM views">
+            {% for name, label in [('leads', 'Leads'), ('pipeline', 'Pipeline'), ('inquiries', 'Inquiries')] %}
+            {% set active = request.endpoint == 'crm_admin.' ~ name or (name == 'leads' and request.endpoint == 'crm_admin.detail') %}
+            <a href="{{ url_for('crm_admin.' ~ name) }}"{% if active %} aria-current="{{ 'location' if request.endpoint == 'crm_admin.detail' else 'page' }}"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+    </header>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="crm-notice {{ 'crm-error' if category == 'error' else '' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    {% block crm_content %}{% endblock %}
+</section>
+{% endblock %}

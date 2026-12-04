@@ -1,0 +1,35 @@
+{% extends 'admin/crm/layout.html' %}
+{% from 'admin/crm/macros.html' import stage_options, follow_up %}
+{% set page_title = 'CRM pipeline' %}
+{% set section_title = 'Pipeline' %}
+{% set page_description = 'See which companies need attention and update their stage as conversations progress.' %}
+{% block crm_content %}
+<nav class="crm-views crm-stage-jumps" aria-label="Jump to a pipeline stage">
+    {% for column in columns %}<a href="#stage-{{ column.stage }}">{{ column.label }} <span class="crm-count">{{ column.total }}</span></a>{% endfor %}
+</nav>
+<div class="crm-board" aria-label="Lead stages">
+    {% for column in columns %}
+    <section class="crm-column" data-stage="{{ column.stage }}" aria-labelledby="stage-{{ column.stage }}">
+        <header class="crm-column-heading">
+            <h2 id="stage-{{ column.stage }}">{{ column.label }}</h2><span class="crm-count">{{ column.total }}</span>
+        </header>
+        {% for item in column['items'] %}
+        <article class="crm-lead-card">
+            <a class="crm-link" href="{{ url_for('.detail', lead_id=item.id) }}">{{ item.company_name }}</a>
+            <p class="crm-muted">{{ item.contact_name }}</p>
+            <div class="crm-card-followup">{{ follow_up(item) }}</div>
+            <details class="crm-move">
+                <summary><span>Move lead<span class="crm-visually-hidden"> {{ item.company_name }}</span></span><span aria-hidden="true">↔</span></summary>
+                <form method="post" action="{{ url_for('.stage', lead_id=item.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ crm_csrf() }}">
+                    <label class="crm-field">New stage<select name="stage">{{ stage_options(stages, item.stage) }}</select></label>
+                    <button class="crm-button crm-primary" type="submit">Update stage</button>
+                </form>
+            </details>
+        </article>
+        {% else %}<p class="crm-column-empty">No leads in this stage</p>{% endfor %}
+        {% if column.total > column['items']|length %}<a class="crm-link crm-column-more" href="{{ url_for('.leads', stage=column.stage) }}">View all {{ column.total }}</a>{% endif %}
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

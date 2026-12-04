@@ -1,0 +1,15 @@
+{% macro pager(records, endpoint, filters={}) %}
+{% if records.total > records.page_size or records.page > 1 %}
+<nav class="crm-pager" aria-label="Pagination">
+    {% if records.page > 1 %}<a class="crm-button" href="{{ url_for(endpoint, page=records.page-1, **filters) }}">Previous</a>{% endif %}
+    <span>Page {{ records.page }}</span>
+    {% if records.page * records.page_size < records.total %}<a class="crm-button" href="{{ url_for(endpoint, page=records.page+1, **filters) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+{% macro stage_options(stages, selected) %}
+{% for key, label in stages.items() %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+{% endmacro %}
+{% macro follow_up(item) %}
+{% if item.follow_up_on %}<span class="{{ 'crm-overdue' if item.overdue else '' }}">{{ item.follow_up_on }}{{ ' · Overdue' if item.overdue else '' }}</span>{% else %}<span class="crm-muted">No follow-up set</span>{% endif %}
+{% endmacro %}

@@ -1,0 +1,54 @@
+{% extends 'admin/crm/layout.html' %}
+{% from 'admin/crm/macros.html' import pager %}
+{% set page_title = 'CRM inquiries' %}
+{% set section_title = 'Inquiries' %}
+{% set page_description = 'Review contact-form messages and turn relevant inquiries into leads.' %}
+{% block crm_content %}
+<section class="crm-card crm-inquiries" aria-labelledby="crm-inbox-title">
+    <header class="crm-card-header"><h2 id="crm-inbox-title">Contact-form inbox <span class="crm-count">{{ records.total }}</span></h2></header>
+    <nav class="crm-views" aria-label="Filter inquiries by status">
+        {% for value, label in [('', 'All inquiries'), ('pending', 'Awaiting review'), ('converted', 'Lead created')] %}
+        <a href="{{ url_for('.inquiries', status=value or none, q=filters.get('q')) }}"{% if filters.get('status', '') == value %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    <form class="crm-filters" method="get">
+        <label class="crm-field crm-search">Search inquiries<input type="search" name="q" maxlength="200" value="{{ filters.get('q', '') }}" placeholder="Name, email, or message"></label>
+        {% if filters.get('status') %}<input type="hidden" name="status" value="{{ filters.status }}">{% endif %}
+        <button class="crm-button" type="submit">Search</button>
+        {% if filters.get('q') or filters.get('status') %}<a class="crm-clear" href="{{ url_for('.inquiries') }}">Clear filters</a>{% endif %}
+    </form>
+    <div class="crm-inbox">
+    {% for item in records['items'] %}
+    <article class="crm-inquiry">
+        <div class="crm-inquiry-content">
+            <div class="crm-inquiry-person">
+                <span class="crm-monogram" aria-hidden="true">{{ item.name[:1]|upper }}</span>
+                <div><h3>{{ item.name }}</h3><p class="crm-muted">{{ item.email }}</p></div>
+            </div>
+            <p class="crm-preline crm-message">{{ item.message }}</p>
+        </div>
+        <div class="crm-inquiry-actions">
+            {% if item.created_at %}<time datetime="{{ item.created_at }}">{{ item.created_at[:10] }}</time>{% endif %}
+            <span class="crm-badge" data-stage="{{ 'won' if item.lead_id else 'new' }}">{{ 'Lead created' if item.lead_id else 'Awaiting review' }}</span>
+            {% if item.lead_id %}
+            <a class="crm-button" href="{{ url_for('.detail', lead_id=item.lead_id) }}">Open lead</a>
+            {% else %}
+            <form method="post" action="{{ url_for('.convert', inquiry_id=item.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ crm_csrf() }}"><button class="crm-button crm-primary" type="submit">Convert to lead</button>
+            </form>
+            {% endif %}
+        </div>
+    </article>
+    {% else %}
+    <div class="crm-empty crm-centered">
+        {% if filters.get('q') or filters.get('status') %}
+        <h3>No inquiries match these filters</h3><p>Try another search or review all inquiries.</p><a class="crm-button" href="{{ url_for('.inquiries') }}">View all inquiries</a>
+        {% else %}
+        <h3>No contact-form inquiries yet</h3><p>Messages submitted through the HireGen contact form will appear here.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+    </div>
+    {{ pager(records, 'crm_admin.inquiries', filters) }}
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'admin/crm/layout.html' %}
+{% from 'admin/crm/macros.html' import pager, stage_options, follow_up %}
+{% set page_title = 'Company leads' %}
+{% set page_description = 'Track hiring relationships and upcoming follow-ups.' %}
+{% set has_filters = filters.get('q') or filters.get('stage') or filters.get('follow_up') %}
+{% block crm_content %}
+<section class="crm-card crm-lead-list" aria-labelledby="crm-list-title">
+    <header class="crm-card-header">
+        <h2 id="crm-list-title">{{ 'Search results' if has_filters else 'All leads' }} <span class="crm-count">{{ records.total }}</span></h2>
+    </header>
+    <nav class="crm-views" aria-label="Filter leads by follow-up">
+        {% for value, label in [('', 'All dates'), ('overdue', 'Overdue'), ('today', 'Due today'), ('upcoming', 'Upcoming')] %}
+        <a href="{{ url_for('.leads', follow_up=value or none, q=filters.get('q'), stage=filters.get('stage')) }}"{% if filters.get('follow_up', '') == value %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    <form class="crm-filters" method="get">
+        <label class="crm-field crm-search">Search<input type="search" name="q" maxlength="200" value="{{ filters.get('q', '') }}" placeholder="Company, contact, or email"></label>
+        <label class="crm-field crm-stage-filter">Stage<select name="stage"><option value="">All stages</option>{{ stage_options(stages, filters.get('stage')) }}</select></label>
+        {% if filters.get('follow_up') %}<input type="hidden" name="follow_up" value="{{ filters.follow_up }}">{% endif %}
+        <button class="crm-button" type="submit">Apply filters</button>
+        {% if has_filters %}<a class="crm-clear" href="{{ url_for('.leads') }}">Clear filters</a>{% endif %}
+    </form>
+    {% if records['items'] %}
+    <div class="crm-table-wrap">
+        <table class="crm-table" role="table" aria-labelledby="crm-list-title">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Company</th><th role="columnheader" scope="col">Contact</th><th role="columnheader" scope="col">Stage</th><th role="columnheader" scope="col">Follow-up</th></tr></thead>
+            <tbody role="rowgroup">
+            {% for item in records['items'] %}
+            <tr role="row">
+                <td role="cell"><div class="crm-company-cell"><span class="crm-monogram" aria-hidden="true">{{ item.company_name[:1]|upper }}</span><a class="crm-link" href="{{ url_for('.detail', lead_id=item.id) }}">{{ item.company_name }}</a></div></td>
+                <td role="cell"><span class="crm-mobile-label" aria-hidden="true">Contact</span><span>{{ item.contact_name }}</span>{% if item.contact_email %}<small>{{ item.contact_email }}</small>{% endif %}</td>
+                <td role="cell"><span class="crm-mobile-label" aria-hidden="true">Stage</span><span class="crm-badge" data-stage="{{ item.stage }}">{{ stages[item.stage] }}</span></td>
+                <td role="cell"><span class="crm-mobile-label" aria-hidden="true">Follow-up</span>{{ follow_up(item) }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="crm-empty crm-centered">
+        {% if has_filters %}
+        <h3>No leads match these filters</h3><p>Try another search or clear your filters.</p>
+        <a class="crm-button" href="{{ url_for('.leads') }}">Clear filters</a>
+        {% else %}
+        <h3>No company leads yet</h3><p>Add a lead manually or convert a contact-form inquiry.</p>
+        <a class="crm-button" href="{{ url_for('.inquiries') }}">Review inquiries</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {{ pager(records, 'crm_admin.leads', filters) }}
+</section>
+{% endblock %}

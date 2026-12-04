@@ -1,0 +1,77 @@
+{% extends 'admin/crm/layout.html' %}
+{% from 'admin/crm/macros.html' import stage_options %}
+{% set page_title = item.company_name if lead_id else 'New CRM lead' %}
+{% set section_title = 'Lead details' if lead_id else 'New lead' %}
+{% set page_description = item.contact_name if lead_id else 'Add a company contact and record what they need.' %}
+{% block styles %}{{ super() }}<script defer src="{{ url_for('static', filename='js/crm_admin.js', v='3') }}"></script>{% endblock %}
+{% block crm_content %}
+{% if error %}<p class="crm-notice crm-error" role="alert">{{ error }}</p>{% endif %}
+<div class="crm-detail-grid">
+    <form class="crm-editor" method="post" data-crm-editor>
+        <input type="hidden" name="csrf_token" value="{{ crm_csrf() }}">
+        <section class="crm-card crm-panel" aria-labelledby="crm-contact-title">
+          <header class="crm-section-heading">
+            <h2 id="crm-contact-title">Company and contact</h2>
+            {% if item.inquiry_id %}<span class="crm-source">Inquiry #{{ item.inquiry_id }}</span>{% endif %}
+          </header>
+          <div class="crm-field-grid">
+            <label class="crm-field">Company name<input required name="company_name" maxlength="200" value="{{ item.company_name|default('') }}"></label>
+            <label class="crm-field">Contact name<input required name="contact_name" maxlength="200" value="{{ item.contact_name|default('') }}"></label>
+            <label class="crm-field">Contact email<input type="email" name="contact_email" maxlength="254" value="{{ item.contact_email|default('') }}"></label>
+            <label class="crm-field">Phone<input type="tel" name="contact_phone" maxlength="60" value="{{ item.contact_phone|default('') }}"></label>
+          </div>
+        </section>
+        <section class="crm-card crm-panel" aria-labelledby="crm-followup-title">
+          <h2 id="crm-followup-title">Hiring and next steps</h2>
+          <div class="crm-field-grid">
+            <label class="crm-field">Stage<select name="stage">{{ stage_options(stages, item.stage) }}</select></label>
+            <label class="crm-field">Follow-up date<input type="date" name="follow_up_on" value="{{ item.follow_up_on or '' }}">{% if item.overdue %}<span class="crm-overdue">Overdue</span>{% endif %}</label>
+        </div>
+          <label class="crm-field">Hiring needs<textarea name="hiring_needs" rows="5" maxlength="15000" placeholder="Roles, hiring needs, or details to follow up on">{{ item.hiring_needs|default('') }}</textarea></label>
+        </section>
+        <section class="crm-card crm-panel" aria-labelledby="crm-links-title">
+          <h2 id="crm-links-title">Linked HireGen records <span class="crm-optional">Optional</span></h2>
+          <fieldset class="crm-linked" aria-labelledby="crm-links-title" data-lookup-url="{{ url_for('.lookup') }}">
+            <p class="crm-muted crm-lookup-guide">Choose a company to search its job openings.</p>
+            <label class="crm-field">Find a company<input type="search" id="crm-company-search" aria-describedby="crm-company-status" maxlength="200" placeholder="Search by company name"></label>
+            <label class="crm-field"><span id="crm-company-label">Company</span><select name="company_id" id="crm-company" aria-labelledby="crm-company-label">
+                <option value="">No linked company</option>
+                {% if item.company_id %}<option value="{{ item.company_id }}" selected>{{ item.linked_company or 'Company #' ~ item.company_id }}</option>{% endif %}
+            </select></label>
+            <label class="crm-field">Find a job<input type="search" id="crm-job-search" aria-describedby="crm-job-status" maxlength="200" placeholder="Search the linked company’s jobs"{% if not item.company_id %} disabled{% endif %}></label>
+            <label class="crm-field"><span id="crm-job-label">Job opening</span><select name="job_id" id="crm-job" aria-labelledby="crm-job-label"{% if not item.company_id %} disabled{% endif %}>
+                <option value="">No linked job</option>
+                {% if item.job_id %}<option value="{{ item.job_id }}" selected>{{ item.linked_job or 'Job #' ~ item.job_id }}</option>{% endif %}
+            </select></label>
+            <p class="crm-muted crm-lookup-feedback" id="crm-company-status" role="status"></p>
+            <p class="crm-muted crm-lookup-feedback" id="crm-job-status" role="status"></p>
+          </fieldset>
+        </section>
+        <div class="crm-editor-actions">
+            <span class="crm-draft-status crm-muted" data-crm-draft-status role="status"></span>
+            <a class="crm-button" href="{{ url_for('.leads') }}">Back to leads</a>
+            <button class="crm-button crm-primary" type="submit">{{ 'Save changes' if lead_id else 'Create lead' }}</button>
+        </div>
+    </form>
+    {% if lead_id %}
+    <section class="crm-card crm-panel crm-activity" aria-labelledby="crm-activity-title">
+        <header class="crm-section-heading"><h2 id="crm-activity-title">Activity timeline</h2><span class="crm-count">{{ item.activities|length }}</span></header>
+        <form class="crm-activity-form" method="post" action="{{ url_for('.activity', lead_id=lead_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ crm_csrf() }}">
+            <label class="crm-field">Activity type<select name="kind"><option value="note">Note</option><option value="call">Call</option><option value="email">Email</option><option value="meeting">Meeting</option></select></label>
+            <label class="crm-field">Activity notes<textarea name="message" rows="3" maxlength="5000" required></textarea></label>
+            <button class="crm-button" type="submit">Log activity</button>
+        </form>
+        <ol class="crm-timeline">
+            {% for event in item.activities %}
+            <li data-kind="{{ event.kind }}">
+                <strong>{{ {'source':'Lead created','stage':'Stage change','follow_up':'Follow-up'}.get(event.kind, event.kind|capitalize) }}</strong>
+                <small>{{ event.created_at[:10] }}{% if event.author %} · {{ event.author }}{% endif %}</small>
+                <p class="crm-preline">{{ event.message }}</p>
+            </li>
+            {% else %}<li>No activity yet.</li>{% endfor %}
+        </ol>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
