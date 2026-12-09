@@ -151,10 +151,13 @@ def test_public_aliases(app,path,target):
 def test_faq_accessible_controls(app):
     r=app.test_client().get('/');assert r.status_code==200
     soup=BeautifulSoup(r.data,'html.parser')
-    for i in range(1,10):
-        button=soup.select_one(f'#faqButton{i}')
-        assert button.name=='button' and button['aria-controls']==f'para{i}'
-        assert button['aria-expanded']=='false'
+    items = soup.select('.faq details')
+    assert len(items) == 10
+    assert items[0].has_attr('open')
+    for item in items:
+        assert item.select_one('summary').get_text(strip=True)
+        assert item.select_one('p').get_text(strip=True)
+
 
 def test_no_browser_tailwind_cdn():
     active = ['index.html','base.html','common_base.html','company_base.html','jobseeker/jobseeker_base.html','admin_base.html','post.html']

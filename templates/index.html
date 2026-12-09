@@ -1,1535 +1,668 @@
+{#-
+  HireGen homepage — SEO / AI-search optimised rebuild (Dec 2026)
+  Drop-in replacement for templates/index.html. Self-contained: no Tailwind, icon fonts,
+  Alpine, Flowbite or reCAPTCHA needed. Only external script: Google Tag Manager.
+
+  Optional context the view can pass (both default to empty → section hidden):
+    testimonials = [{"quote": "...", "name": "Full Name", "role": "Title", "company": "Company"}]
+    customer_logos = [{"name": "Company", "src": "/static/images/...", "url": "https://..."}]
+  Only pass REAL, permissioned testimonials and logos.
+-#}
+{%- set site = "https://hiregen.com" -%}
+{%- set page_title = "AI Recruitment Software & Free ATS | HireGen" -%}
+{%- set page_desc = "HireGen is AI recruitment software with a free applicant tracking system, AI resume screening, candidate matching and branded careers pages. Post 50 jobs free." -%}
+{%- set og_image = site ~ "/static/images/featured.png" -%}
+{%- set updated_iso = "2026-12-08" -%}
+{%- set updated_text = "December 8, 2026" -%}
+
+{%- set faqs = [
+  ("What is HireGen?",
+   "HireGen is AI recruitment software for employers, staffing agencies and job board owners. It combines an applicant tracking system (ATS), AI resume screening and candidate matching, a recruitment CRM, interview scheduling and a branded careers page in one web app."),
+  ("Is HireGen free?",
+   "Yes. The Starter plan is free and includes up to 50 active job postings. Paid plans start at $20 per user per month on Professional (100 active jobs) and $50 per user per month on Enterprise (500 job postings), billed annually. Paid plans include a 30-day free trial and no credit card is needed to start."),
+  ("What is AI recruitment software?",
+   "AI recruitment software (also called AI recruiting or AI hiring software) uses artificial intelligence to automate parts of hiring: parsing resumes, screening and ranking applicants against job requirements, matching candidates to jobs, scheduling interviews and answering candidate questions. It usually sits on top of an applicant tracking system."),
+  ("How much does recruitment software cost?",
+   "Prices vary widely and many vendors only quote after a demo. HireGen publishes its prices: the Starter plan is free for up to 50 active jobs, Professional is $20 per user per month and Enterprise is $50 per user per month, both billed annually."),
+  ("What is the difference between recruitment software and an ATS?",
+   "An applicant tracking system (ATS) stores and moves applicants through hiring stages. Recruitment software is the wider category: it includes an ATS plus sourcing, AI screening, candidate matching, CRM, scheduling, careers pages and reporting. HireGen includes all of these."),
+  ("How does AI resume screening work in HireGen?",
+   "HireGen parses each resume into structured data and compares the candidate's experience, education and skills with the job requirements. Every applicant gets a match score per category and an overall score, so recruiters can review the strongest fits first. People make the final hiring decision."),
+  ("Can I get a branded careers page?",
+   "Yes. Every company on HireGen gets its own careers page on a hiregen.com subdomain (for example yourcompany.hiregen.com) that lists open jobs and accepts applications."),
+  ("Is HireGen suitable for staffing and recruitment agencies?",
+   "Yes. Agencies use the recruitment CRM to manage client companies and candidate relationships, and the staffing software features to track placements across multiple clients."),
+  ("Can I launch my own job board with HireGen?",
+   "Yes. HireGen job board software lets you publish jobs from many employers on your own job board, with search, applications and employer accounts."),
+  ("Does AI replace recruiters?",
+   "No. HireGen's AI ranks and summarises candidates and drafts content such as job descriptions, but recruiters and hiring managers review candidates and make every hiring decision."),
+] -%}
+
+{%- set faq_links = {
+  "Is HireGen free?": ("user_view_plan", "See plans and pricing"),
+  "How much does recruitment software cost?": ("user_view_plan", "Compare HireGen plans"),
+  "What is the difference between recruitment software and an ATS?": ("applicant_tracking_product", "Learn about the HireGen ATS"),
+  "How does AI resume screening work in HireGen?": ("ai_resume_screening", "How AI resume screening works"),
+  "Can I get a branded careers page?": ("career_site_service", "Career site builder"),
+  "Is HireGen suitable for staffing and recruitment agencies?": ("staffing_software_product", "Staffing software"),
+  "Can I launch my own job board with HireGen?": ("job_board_product", "Job board software"),
+} -%}
+{%- set features = [
+  ("career_site_service", "Career site builder", "Publish a branded careers page on your own subdomain.", "attract"),
+  ("job_board_product", "Job board software", "Run a niche job board with employer accounts and listings.", "attract"),
+  ("recruitment_chatbots", "Recruitment chatbots", "Answer candidate questions on your careers site at any hour.", "attract"),
+  ("resume_parsing_service", "Resume parsing", "Turn PDF and Word resumes into searchable candidate profiles.", "screen"),
+  ("ai_resume_screening", "AI resume screening", "Rank every applicant by how well they match the job.", "screen"),
+  ("ai_candidate_matching", "AI candidate matching", "See separate scores for skills, experience and education.", "screen"),
+  ("ai_interview", "AI interview", "Run structured first-round interviews with generated questions.", "screen"),
+  ("applicant_tracking_product", "Applicant tracking system", "Move applicants through stages with notes and team feedback.", "manage"),
+  ("recruitment_crm_product", "Recruitment CRM", "Keep candidates, client companies and conversations together.", "manage"),
+  ("interview_scheduling_service", "Interview scheduling", "Book interviews and keep candidates and interviewers informed.", "manage"),
+  ("staffing_software_product", "Staffing software", "Track placements across many client companies.", "manage"),
+  ("ai_recruitment_analytics", "Recruitment analytics", "Follow applicants, stages and time to hire across every job.", "manage"),
+] -%}
+{%- set groups = [
+  ("attract", "Attract candidates", "Get jobs in front of the right people."),
+  ("screen", "Screen and match", "Let AI do the first read of every application."),
+  ("manage", "Manage and hire", "Keep your team, candidates and clients in one place."),
+] -%}
+
+{%- macro pic(name, alt, h=800, eager=false, sizes="(max-width: 1020px) 100vw, 560px") -%}
+<img src="/static/images/home/{{ name }}-800.webp" srcset="/static/images/home/{{ name }}-800.webp 800w, /static/images/home/{{ name }}-1200.webp 1200w" sizes="{{ sizes }}" width="1200" height="{{ h }}" alt="{{ alt }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy" decoding="async"{% endif %}>
+{%- endmacro -%}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HireGen | AI Recruitment Software</title>
-  <meta name="description"
-    content="Streamline your hiring process with AI—save time, attract top talent, and simplify recruitment effortlessly.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ page_desc }}">
+  <link rel="canonical" href="{{ site }}/">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 
-  <meta property="og:title" content="HireGen | AI Recruitment Software" />
-  <meta property="og:description"
-    content="Streamline hiring with AI recruiting tools like resume parsing, ATS, retainer CRM, and online interviews." />
-  <meta property="og:image" content="/static/images/featured.png" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HireGen">
+  <meta property="og:url" content="{{ site }}/">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_desc }}">
+  <meta property="og:image" content="{{ og_image }}">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="945">
+  <meta property="og:image:alt" content="HireGen recruitment dashboard">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ page_desc }}">
+  <meta name="twitter:image" content="{{ og_image }}">
 
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="HireGen | AI Recruitment Software" />
-  <meta name="twitter:description"
-    content="Streamline hiring with AI recruiting tools like resume parsing, ATS, retainer CRM, and online interviews." />
-  <meta name="twitter:image" content="/static/images/featured.png" />
+  <link rel="preload" href="/static/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/static/images/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/static/images/apple-touch-icon.png.png">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="preload" as="image" type="image/webp" href="/static/images/home/hiregen-recruitment-dashboard-800.webp" imagesrcset="/static/images/home/hiregen-recruitment-dashboard-800.webp 800w, /static/images/home/hiregen-recruitment-dashboard-1200.webp 1200w" imagesizes="(max-width: 1020px) 100vw, 560px">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-    rel="stylesheet">
+  <!-- Google Tag Manager (single tag: configure GA4 inside GTM, remove other gtag snippets) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TDQPMPQ9');</script>
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-16x16.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/static/images/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
-  <link rel="shortcut icon" href="/static/images/favicon.ico" type="image/x-icon">
-  <meta name="theme-color" content="#ffffff">
-
-  <!-- Bootstrap Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-
-  <!-- Tailwind CSS -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
-
-  <!-- Tailwind+ Elements for popovers -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
-  <!-- Google Tag Manager -->
-  <script>(function (w, d, s, l, i) {
-      w[l] = w[l] || []; w[l].push({
-        'gtm.start':
-          new Date().getTime(), event: 'gtm.js'
-      }); var f = d.getElementsByTagName(s)[0],
-        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
-          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
-    })(window, document, 'script', 'dataLayer', 'GTM-TDQPMPQ9');</script>
-  <!-- End Google Tag Manager -->
-
-  <style>
-    body {
-      font-family: "Inter", sans-serif;
-      font-optical-sizing: auto;
-      font-style: normal;
-    }
-
-    .submenu-content {
-      transition: all 0.3s ease;
-    }
-
-    .submenu-toggle.open .submenu-icon {
-      transform: rotate(90deg);
-    }
-  </style>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2LHWC5ZME1"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'G-2LHWC5ZME1');
-  </script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://hiregen.com/#organization",
+        "@id": "{{ site }}/#organization",
         "name": "HireGen",
-        "url": "https://hiregen.com/",
-        "logo": {
-          "@type": "ImageObject",
-          "@id": "https://hiregen.com/#logo",
-          "url": "https://hiregen.com/static/images/logo.webp",
-          "caption": "HireGen Logo"
-        },
-        "image": {
-          "@id": "https://hiregen.com/#logo"
-        },
-        "description": "Streamline your hiring process with AI—save time, attract top talent, and simplify recruitment effortlessly.",
-        "sameAs": [
-          "https://facebook.com/",
-          "https://twitter.com/",
-          "https://linkedin.com/",
-          "https://youtube.com/"
-        ]
+        "url": "{{ site }}/",
+        "logo": {"@type": "ImageObject", "url": "{{ site }}/static/images/logo.webp"},
+        "email": "info@hiregen.com",
+        "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": "info@hiregen.com", "url": "{{ site }}/contactus", "availableLanguage": "English"},
+        "description": "HireGen makes AI recruitment software: an applicant tracking system with AI resume screening, candidate matching, recruitment CRM and careers pages."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "{{ site }}/#website",
+        "url": "{{ site }}/",
+        "name": "HireGen",
+        "publisher": {"@id": "{{ site }}/#organization"},
+        "inLanguage": "en"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "{{ site }}/#webpage",
+        "url": "{{ site }}/",
+        "name": {{ page_title|tojson }},
+        "description": {{ page_desc|tojson }},
+        "isPartOf": {"@id": "{{ site }}/#website"},
+                "primaryImageOfPage": {"@type": "ImageObject", "url": "{{ og_image }}", "width": 1920, "height": 945},
+        "dateModified": "{{ updated_iso }}",
+        "mainEntity": {"@id": "{{ site }}/#software"},
+        "mentions": [
+          {"@type": "Thing", "name": "Applicant tracking system", "sameAs": "https://en.wikipedia.org/wiki/Applicant_tracking_system"},
+          {"@type": "Thing", "name": "Recruitment", "sameAs": "https://en.wikipedia.org/wiki/Recruitment"},
+          {"@type": "Thing", "name": "Résumé parsing", "sameAs": "https://en.wikipedia.org/wiki/R%C3%A9sum%C3%A9_parsing"}
+        ],
+        "inLanguage": "en"
       },
       {
         "@type": "SoftwareApplication",
-        "@id": "https://hiregen.com/#software",
-        "name": "HireGen AI Recruitment Software",
-        "operatingSystem": "All",
+        "@id": "{{ site }}/#software",
+        "name": "HireGen",
         "applicationCategory": "BusinessApplication",
-        "image": "https://hiregen.com/static/images/featured.png",
-        "description": "Streamline hiring with AI recruiting tools like resume parsing, ATS, retainer CRM, and online interviews.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0.00",
-          "priceCurrency": "USD",
-          "priceSpecification": {
-            "@type": "UnitPriceSpecification",
-            "price": "0.00",
-            "priceCurrency": "USD",
-            "referenceQuantity": {
-              "@type": "QuantitativeValue",
-              "value": "1",
-              "unitCode": "MON"
-            }
-          }
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "bestRating": "5",
-          "worstRating": "1",
-          "ratingCount": "154",
-          "reviewCount": "154"
-        },
-        "review": [
-          {
-            "@type": "Review",
-            "author": {
-              "@type": "Person",
-              "name": "James T."
-            },
-            "datePublished": "2026-01-15",
-            "reviewBody": "Hiregen has transformed our hiring process. We now find qualified candidates in half the time with better results.",
-            "reviewRating": {
-              "@type": "Rating",
-              "bestRating": "5",
-              "ratingValue": "5",
-              "worstRating": "1"
-            }
-          },
-          {
-            "@type": "Review",
-            "author": {
-              "@type": "Person",
-              "name": "Mark R."
-            },
-            "datePublished": "2026-02-10",
-            "reviewBody": "The AI matching technology is incredibly accurate. We've seen a 40% increase in successful hires since implementing this platform.",
-            "reviewRating": {
-              "@type": "Rating",
-              "bestRating": "5",
-              "ratingValue": "5",
-              "worstRating": "1"
-            }
-          },
-          {
-            "@type": "Review",
-            "author": {
-              "@type": "Person",
-              "name": "Sarah M."
-            },
-            "datePublished": "2026-03-01",
-            "reviewBody": "As a small business, our recruiting resources are limited. Hiregen gives us enterprise-level recruitment capabilities at a fraction of the cost.",
-            "reviewRating": {
-              "@type": "Rating",
-              "bestRating": "5",
-              "ratingValue": "5",
-              "worstRating": "1"
-            }
-          }
+        "applicationSubCategory": "Recruitment software, Applicant tracking system",
+        "alternateName": ["HireGen AI recruitment software", "HireGen ATS"],
+        "keywords": "AI recruitment software, AI recruiting software, applicant tracking system, ATS, free ATS, resume screening, candidate matching, recruitment CRM, staffing software, job board software",
+        "audience": {"@type": "BusinessAudience", "audienceType": "Employers, HR teams, staffing agencies and job board owners"},
+        "operatingSystem": "Web browser",
+        "url": "{{ site }}/",
+        "image": ["{{ og_image }}", "{{ site }}/static/images/home/hiregen-recruitment-dashboard-1200.webp"],
+        "screenshot": "{{ site }}/static/images/home/hiregen-recruitment-dashboard-1200.webp",
+        "publisher": {"@id": "{{ site }}/#organization"},
+        "description": {{ faqs[0][1]|tojson }},
+        "featureList": {{ features|map(attribute=1)|list|tojson }},
+        "offers": [
+          {"@type": "Offer", "name": "Starter", "price": "0", "priceCurrency": "USD", "description": "Free plan with up to 50 active job postings", "url": "{{ site }}/pricing"},
+          {"@type": "Offer", "name": "Professional", "price": "20", "priceCurrency": "USD", "url": "{{ site }}/pricing",
+           "priceSpecification": {"@type": "UnitPriceSpecification", "price": "20", "priceCurrency": "USD", "unitText": "per user per month, billed annually"}},
+          {"@type": "Offer", "name": "Enterprise", "price": "50", "priceCurrency": "USD", "url": "{{ site }}/pricing",
+           "priceSpecification": {"@type": "UnitPriceSpecification", "price": "50", "priceCurrency": "USD", "unitText": "per user per month, billed annually"}}
         ]
       },
       {
         "@type": "FAQPage",
-        "@id": "https://hiregen.com/#faq",
+        "@id": "{{ site }}/#faq",
         "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "What services do you offer?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "We offer advanced AI recruitment tools including an ATS, resume parsing, customizable career pages, and more to streamline your hiring process."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How can I get started with Hiregen?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Simply click the \"Get Started\" button on our homepage to sign up for a free 30-day trial. No credit card is required."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What sets Hiregen apart from competitors?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Our advanced AI technology and user-friendly interface make recruitment efficient and effective, helping you attract, evaluate, and hire top talent seamlessly."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I customize my career pages?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes, Hiregen provides customizable career page options to showcase your brand and company culture, attracting the best talent."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is Hiregen suitable for small businesses?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Absolutely! Hiregen is designed to be scalable and user-friendly, making it ideal for businesses of all sizes."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does Hiregen integrate with other platforms?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes, Hiregen integrates seamlessly with popular HR tools, job boards, and productivity platforms to streamline your workflow."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What kind of support does Hiregen offer?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "We provide 24/7 customer support via chat, email, and phone, along with detailed documentation and tutorials."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I track recruitment analytics with Hiregen?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes, Hiregen offers comprehensive analytics to help you monitor hiring performance, track metrics, and make data-driven decisions."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is my data secure with Hiregen?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Absolutely! Hiregen uses advanced encryption and follows strict data protection protocols to ensure your information remains safe and confidential."
-            }
-          }
+          {%- for q, a in faqs %}
+          {"@type": "Question", "name": {{ q|tojson }}, "acceptedAnswer": {"@type": "Answer", "text": {{ a|tojson }}}}{{ "," if not loop.last }}
+          {%- endfor %}
         ]
       }
     ]
   }
   </script>
-<link rel="canonical" href="{{ url_for('index', _external=True, _scheme='https') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/site-fixes.css') }}">
+
+  <style>
+    :root{
+      --navy:#14213d;--ink:#1c2840;--ink-2:#46536b;--ink-3:#5a6579;
+      --line:#dfe4ec;--mist:#f3f5f8;--white:#fff;
+      --blue:#2f5bea;--blue-dk:#2448c4;--teal:#1f8a70;--teal-bg:#e7f4f0;
+      --font:"Onest","Onest Fallback",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      --r-sm:8px;--r:12px;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;font-family:var(--font);color:var(--ink);background:var(--white);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+    img,svg{display:block;max-width:100%}
+    a{color:var(--blue)}
+    a:hover{color:var(--blue-dk)}
+    :focus-visible{outline:3px solid #9db5ff;outline-offset:2px;border-radius:4px}
+    h1,h2,h3{margin:0;color:var(--navy);font-weight:650;letter-spacing:-.02em}
+    h1{font-size:clamp(40px,5vw,60px);line-height:1.04;letter-spacing:-.03em}
+    h2{font-size:clamp(28px,3vw,38px);line-height:1.12}
+    h3{font-size:18px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+    p{margin:0}
+    .wrap{width:min(1200px,100% - 48px);margin-inline:auto}
+    .skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 14px;z-index:99}
+    .skip:focus{left:8px}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .lead{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:60ch}
+    .muted{color:var(--ink-3)}
+    .section{padding:104px 0}
+    .section--mist{background:var(--mist)}
+    .head{max-width:680px;margin-bottom:56px}
+    .head .lead{margin-top:16px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r-sm);font-weight:600;font-size:16px;text-decoration:none;border:1px solid transparent;transition:background-color .15s,border-color .15s}
+    .btn--primary{background:var(--blue);color:#fff}
+    .btn--primary:hover{background:var(--blue-dk);color:#fff}
+    .btn--secondary{background:#fff;color:var(--navy);border-color:#c9d1de}
+    .btn--secondary:hover{border-color:var(--navy);color:var(--navy)}
+    .textlink{font-weight:600;text-decoration:none}
+    .textlink:hover{text-decoration:underline}
+    .check{width:20px;height:20px;flex:none;stroke:var(--teal);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+    /* hero */
+    .hero{padding:88px 0 0;overflow:hidden}
+    .hero-grid>div:first-child{padding-bottom:24px}
+    .hero-grid{display:grid;grid-template-columns:5fr 7fr;gap:64px;align-items:center}
+    .hero .lead{margin-top:24px}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+    .hero-note{margin-top:20px;font-size:15px;color:var(--ink-3)}
+    .stage{position:relative;margin:0 -12vw 0 0}
+    .stage .frame{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(20,33,61,.06),0 30px 60px -20px rgba(20,33,61,.28)}
+    .stage img{width:100%;height:auto}
+    .score{position:absolute;left:-48px;bottom:-64px;width:280px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:0 20px 44px -12px rgba(20,33,61,.3)}
+    .score-top{display:flex;justify-content:space-between;align-items:baseline}
+    .score-top b{font-size:15px;color:var(--navy)}
+    .score-top span{font-size:28px;font-weight:700;color:var(--teal);letter-spacing:-.02em}
+    .score p{font-size:13px;color:var(--ink-3);margin-top:2px}
+    .bars{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;font-size:13px}
+    .bars li{display:grid;grid-template-columns:76px 1fr 26px;align-items:center;gap:10px;color:var(--ink-2)}
+    .bars i{display:block;height:6px;border-radius:3px;background:var(--teal-bg);position:relative;overflow:hidden}
+    .bars i::after{content:"";position:absolute;inset:0;width:var(--v);background:var(--teal);border-radius:3px}
+    .bars em{font-style:normal;font-weight:600;color:var(--navy);text-align:right}
+
+    .facts{display:grid;grid-template-columns:repeat(4,1fr);margin:120px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .facts div{padding:26px 28px 26px 0}
+    .facts div+div{padding-left:28px;border-left:1px solid var(--line)}
+    .facts dt{font-size:14px;color:var(--ink-3)}
+    .facts dd{margin:4px 0 0;font-size:18px;font-weight:600;color:var(--navy)}
+
+    /* overview */
+    .overview{display:grid;grid-template-columns:7fr 5fr;gap:80px;align-items:start}
+    .overview p+p{margin-top:18px}
+    .overview .lead{margin-top:20px}
+    .kv{margin:0;border-top:2px solid var(--navy)}
+    .kv div{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+    .kv dt{color:var(--ink-3)}
+    .kv dd{margin:0;color:var(--ink)}
+
+    /* feature index */
+    .index{display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+    .index h3{font-size:20px;padding-bottom:6px}
+    .index .sub{font-size:15.5px;color:var(--ink-3);padding-bottom:18px;border-bottom:2px solid var(--navy);min-height:calc(3.2em + 18px)}
+    .index ul{list-style:none;margin:0;padding:0}
+    .index li{border-bottom:1px solid var(--line)}
+    .index li a{display:block;padding:16px 0;text-decoration:none;color:inherit}
+    .index li a strong{display:block;font-weight:600;color:var(--navy);font-size:16.5px}
+    .index li a span{display:block;font-size:15px;color:var(--ink-2);margin-top:2px}
+    .index li a:hover strong{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+
+    /* spotlights */
+    .spot{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+    .spot+.spot{margin-top:112px}
+    .spot--rev .spot-media{order:2}
+    .spot-media{background:var(--mist);border-radius:var(--r);padding:28px}
+    .spot-media img{border-radius:var(--r-sm);width:100%;height:auto}
+    .spot .lead{margin-top:18px}
+    .ticks{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:12px}
+    .ticks li{display:flex;gap:12px;align-items:flex-start}
+    .ticks .check{margin-top:3px}
+    .spot .textlink{display:inline-block;margin-top:28px}
+
+    /* steps */
+    .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;counter-reset:s}
+    .steps li{counter-increment:s}
+    .steps figure{margin:0 0 22px;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+    .steps img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+    .steps h3::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:10px;border-radius:50%;background:var(--navy);color:#fff;font-size:14px;font-weight:600;vertical-align:1px}
+    .steps p{margin-top:10px;color:var(--ink-2);font-size:15.5px}
+
+    /* audiences */
+    .aud{display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
+    .aud article{border-top:2px solid var(--navy);padding-top:22px}
+    .aud p{margin-top:10px;color:var(--ink-2);font-size:15.5px}
+    .aud a{display:inline-block;margin-top:14px;font-size:15px}
+
+    /* pricing */
+    .plans{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+    .plan{display:flex;flex-direction:column;padding:36px 32px}
+    .plan+.plan{border-left:1px solid var(--line)}
+    .plan h3{font-size:19px}
+    .plan .for{margin-top:6px;font-size:15px;color:var(--ink-3);min-height:48px}
+    .plan .amt{margin-top:22px;font-size:48px;font-weight:650;letter-spacing:-.03em;color:var(--navy);line-height:1}
+    .plan .unit{display:block;margin-top:8px;font-size:14px;color:var(--ink-3)}
+    .plan ul{list-style:none;padding:0;margin:26px 0 32px;display:grid;gap:10px;font-size:15.5px}
+    .plan ul li{display:flex;gap:10px}
+    .plan .btn{margin-top:auto}
+    .plan--pop{background:var(--navy);color:#cfd6e4}
+    .plan--pop h3,.plan--pop .amt{color:#fff}
+    .plan--pop .for,.plan--pop .unit{color:#aab4c8}
+    .plan--pop .check{stroke:#6fd3b6}
+    .plan--pop .label{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-size:12.5px;font-weight:600;vertical-align:2px}
+    .plan--pop .btn--primary{background:#fff;color:var(--navy)}
+    .plan--pop .btn--primary:hover{background:#e7ecf7}
+    .price-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px;font-size:14.5px;color:var(--ink-3)}
+
+    /* why */
+    .why{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:44px 56px}
+    .why li{display:grid;grid-template-columns:28px 1fr;gap:12px}
+    .why .check{margin-top:3px}
+    .why p{color:var(--ink-2);font-size:15.5px;margin-top:6px}
+
+    /* proof */
+    .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+    .quote{margin:0;border-top:2px solid var(--navy);padding-top:22px}
+    .quote blockquote{margin:0;font-size:17px;color:var(--ink)}
+    .quote figcaption{margin-top:16px;font-size:14.5px;color:var(--ink-3)}
+    .quote figcaption b{color:var(--navy);font-weight:600}
+    .logos{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:center;margin-top:40px}
+    .logos img{height:28px;width:auto;filter:grayscale(1);opacity:.75}
+
+    /* resources */
+    .res{display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+    .res h3{padding-bottom:14px;border-bottom:2px solid var(--navy)}
+    .res ul{list-style:none;margin:0;padding:0}
+    .res li{border-bottom:1px solid var(--line)}
+    .res li a{display:block;padding:13px 0;font-size:15.5px;text-decoration:none;color:var(--ink)}
+    .res li a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+
+    /* faq */
+    .faq-grid{display:grid;grid-template-columns:4fr 8fr;gap:80px;align-items:start}
+    .faq-grid .head{margin:0;position:sticky;top:110px}
+    .faq-grid .head p{margin-top:16px;color:var(--ink-2)}
+    .faq details{border-bottom:1px solid var(--line)}
+    .faq details:first-child{border-top:1px solid var(--line)}
+    .faq summary{cursor:pointer;list-style:none;padding:22px 44px 22px 0;font-weight:600;font-size:17.5px;color:var(--navy);position:relative}
+    .faq summary::-webkit-details-marker{display:none}
+    .faq .q{font:inherit;color:inherit;letter-spacing:inherit;margin:0;display:inline}
+    .faq summary::after{content:"";position:absolute;right:8px;top:30px;width:10px;height:10px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);transition:transform .2s}
+    .faq details[open] summary::after{transform:rotate(-135deg);top:34px}
+    .faq details p{padding:0 44px 24px 0;color:var(--ink-2)}
+
+    /* closing */
+    .closing{background:var(--navy);color:#cfd6e4;padding:96px 0}
+    .closing .wrap{display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:center}
+    .closing h2{color:#fff}
+    .closing p{margin-top:14px;font-size:18px}
+    .closing .actions{margin:0;justify-content:flex-end}
+    .closing .btn--primary{background:#fff;color:var(--navy)}
+    .closing .btn--primary:hover{background:#e7ecf7}
+    .closing .btn--secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+    .closing .btn--secondary:hover{border-color:#fff;color:#fff}
+
+    @media (max-width:1080px){
+      .hero-grid,.overview,.spot,.faq-grid,.closing .wrap{grid-template-columns:1fr;gap:48px}
+      .stage{margin:0}
+      .score{left:16px;bottom:-56px}
+      .spot--rev .spot-media{order:0}
+      .index,.res,.quotes{grid-template-columns:1fr 1fr;gap:48px}
+      .steps,.aud{grid-template-columns:1fr 1fr;gap:40px}
+      .why{grid-template-columns:1fr 1fr}
+      .facts{grid-template-columns:1fr 1fr}
+      .facts div:nth-child(3){padding-left:0;border-left:0}
+      .facts div:nth-child(n+3){border-top:1px solid var(--line)}
+      .plans{grid-template-columns:1fr}
+      .plan+.plan{border-left:0;border-top:1px solid var(--line)}
+      .faq-grid .head{position:static}
+      .closing .actions{justify-content:flex-start}
+    }
+    @media (max-width:640px){
+      .index .sub{min-height:0}
+      body{font-size:16px}
+      .wrap{width:min(1200px,100% - 40px)}
+      .section{padding:72px 0}
+      .index,.res,.quotes,.steps,.aud,.why{grid-template-columns:1fr}
+      .facts{grid-template-columns:1fr;margin-top:96px}
+      .facts div,.facts div+div{padding:18px 0;border-left:0}
+      .facts div+div{border-top:1px solid var(--line)}
+      .score{position:relative;left:auto;bottom:auto;width:auto;margin-top:-24px;margin-inline:12px}
+      .kv div{grid-template-columns:1fr;gap:2px}
+      .spot-media{padding:16px}
+      .plan{padding:28px 24px}
+    }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/marketing-layout.css') }}">
 </head>
 
-
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TDQPMPQ9" height="0" width="0"
-      style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
-  <!-- Header -->
-  <div class="bg-white">
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TDQPMPQ9" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol></svg>
 
-    {% include 'widgets/marketing_header.html' %}
+  {% include 'widgets/marketing_header.html' %}
 
-  </div>
-
-
-  <section
-    class="relative py-32 flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-    <div class="absolute inset-0 overflow-hidden">
-      <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-200 rounded-full opacity-20 animate-pulse">
-      </div>
-      <div
-        class="absolute -bottom-40 -left-40 w-96 h-96 bg-indigo-200 rounded-full opacity-20 animate-pulse delay-1000">
-      </div>
-    </div>
-    <div class="container mx-auto px-6 relative z-10">
-      <div class="grid lg:grid-cols-2 gap-12 items-center">
-        <div class="text-center lg:text-left space-y-8 animate-fade-in">
-          <div class="space-y-4">
-            <div class="inline-flex items-center px-4 py-2 bg-blue-100 rounded-full text-blue-700 text-sm font-medium">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="lucide lucide-users w-4 h-4 mr-2" data-lov-id="src/components/HeroSection.tsx:20:16"
-                data-lov-name="Users" data-component-path="src/components/HeroSection.tsx" data-component-line="20"
-                data-component-file="HeroSection.tsx" data-component-name="Users"
-                data-component-content="%7B%22className%22%3A%22w-4%20h-4%20mr-2%22%7D">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>Trusted by 1200+ HR Teams
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <h1 id="hero-title">AI recruitment software with a free ATS</h1>
+            <p class="lead">Post jobs, screen every resume with AI and see why each candidate ranks where they do. HireGen gives employers, staffing agencies and job boards one place to run hiring.</p>
+            <div class="actions">
+              <a class="btn btn--primary" href="{{ url_for('register') }}">Start free</a>
+              <a class="btn btn--secondary" href="{{ url_for('user_view_plan') }}">See pricing</a>
             </div>
-            <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold text-gray-900 leading-tight">AI-Powered<span
-                class="block bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Recruitment</span>Software
-            </h1>
-            <p class="text-xl text-gray-600 max-w-2xl">Transform your hiring process with intelligent candidate
-              matching, automated screening, and predictive analytics. Reduce time-to-hire<br />by 70% while
-              improving candidate quality.</p>
+            <p class="hero-note">No credit card needed for the free plan.</p>
           </div>
-          <!-- <div class="flex flex-wrap gap-8 justify-center lg:justify-start">
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-blue-600">70%</div>
-                        <div class="text-sm text-gray-600">Faster Hiring</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-purple-600">95%</div>
-                        <div class="text-sm text-gray-600">Match Accuracy</div>
-                    </div>
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-indigo-600">$2.4M</div>
-                        <div class="text-sm text-gray-600">Cost Savings</div>
-                    </div>
-                </div> -->
-          <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-            <a href="{{url_for('register')}}"
-              class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 bg-blue-600 hover:bg-primary/90 h-11 rounded-full group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 sm:px-16 py-6 text-base sm:text-lg">Try
-              for free - No credit card required<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round"
-                class="lucide lucide-arrow-right ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform"
-                data-lov-id="src/components/HeroSection.tsx:55:16" data-lov-name="ArrowRight"
-                data-component-path="src/components/HeroSection.tsx" data-component-line="55"
-                data-component-file="HeroSection.tsx" data-component-name="ArrowRight"
-                data-component-content="%7B%22className%22%3A%22ml-2%20w-5%20h-5%20group-hover%3Atranslate-x-1%20transition-transform%22%7D">
-                <path d="M5 12h14"></path>
-                <path d="m12 5 7 7-7 7"></path>
-              </svg></a>
-          </div>
-        </div>
-        <div class="relative animate-fade-in delay-300">
-          <div
-            class="relative bg-white rounded-2xl shadow-2xl p-8 transform hover:scale-105 transition-transform duration-300">
-            <div class="space-y-6">
-              <div class="flex items-center justify-between">
-                <h2 class="text-lg font-semibold text-gray-900">Candidate Pipeline</h2>
-                <div class="flex items-center text-green-700"><svg xmlns="http://www.w3.org/2000/svg" width="24"
-                    height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up w-4 h-4 mr-1"
-                    data-lov-id="src/components/HeroSection.tsx:72:20" data-lov-name="TrendingUp"
-                    data-component-path="src/components/HeroSection.tsx" data-component-line="72"
-                    data-component-file="HeroSection.tsx" data-component-name="TrendingUp"
-                    data-component-content="%7B%22className%22%3A%22w-4%20h-4%20mr-1%22%7D">
-                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-                    <polyline points="16 7 22 7 22 13"></polyline>
-                  </svg><span class="text-sm font-medium">+24%</span></div>
-              </div>
-              <div class="space-y-4">
-                <div class="space-y-2">
-                  <div class="flex justify-between text-sm"><span class="text-gray-600">AI Screening</span><span
-                      class="text-gray-900 font-medium">847 candidates</span></div>
-                  <div class="w-full bg-gray-200 rounded-full h-3">
-                    <div class="bg-blue-500 h-3 rounded-full w-[85%] animate-pulse"></div>
-                  </div>
-                </div>
-                <div class="space-y-2">
-                  <div class="flex justify-between text-sm"><span class="text-gray-600">Video Interviews</span><span
-                      class="text-gray-900 font-medium">124 scheduled</span></div>
-                  <div class="w-full bg-gray-200 rounded-full h-3">
-                    <div class="bg-purple-500 to-purple-600 h-3 rounded-full w-[60%] animate-pulse delay-500">
-                    </div>
-                  </div>
-                </div>
-                <div class="space-y-2">
-                  <div class="flex justify-between text-sm"><span class="text-gray-600">Final Round</span><span
-                      class="text-gray-900 font-medium">32 selected</span></div>
-                  <div class="w-full bg-gray-200 rounded-full h-3">
-                    <div class="bg-green-500 to-green-600 h-3 rounded-full w-[35%] animate-pulse delay-1000">
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="mt-6 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-                <div class="flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round" class="lucide lucide-clock w-5 h-5 text-blue-600 mr-2"
-                    data-lov-id="src/components/HeroSection.tsx:113:20" data-lov-name="Clock"
-                    data-component-path="src/components/HeroSection.tsx" data-component-line="113"
-                    data-component-file="HeroSection.tsx" data-component-name="Clock"
-                    data-component-content="%7B%22className%22%3A%22w-5%20h-5%20text-blue-600%20mr-2%22%7D">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                  <div>
-                    <p class="text-sm font-medium text-blue-900">AI Match Found</p>
-                    <p class="text-xs text-blue-700">Sarah Chen - 96% compatibility for Senior
-                      Developer role</p>
-                  </div>
-                </div>
-              </div>
+          <figure class="stage" style="margin-bottom:0">
+            <div class="frame">
+              {{ pic("hiregen-recruitment-dashboard", "HireGen recruitment dashboard showing job status, candidate pipeline and top AI-matched candidates", h=591, eager=true, sizes="(max-width: 1080px) 100vw, 760px") }}
             </div>
-          </div>
-          <div class="absolute top-0 right-0 sm:-top-4 sm:-right-4 bg-green-500 text-white p-3 rounded-full shadow-lg animate-bounce">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              class="lucide lucide-users w-6 h-6" data-lov-id="src/components/HeroSection.tsx:125:14"
-              data-lov-name="Users" data-component-path="src/components/HeroSection.tsx" data-component-line="125"
-              data-component-file="HeroSection.tsx" data-component-name="Users"
-              data-component-content="%7B%22className%22%3A%22w-6%20h-6%22%7D">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-          </div>
-          <div
-            class="absolute bottom-0 left-0 sm:-bottom-4 sm:-left-4 bg-purple-500 text-white p-3 rounded-full shadow-lg animate-bounce delay-1000">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              class="lucide lucide-trending-up w-6 h-6" data-lov-id="src/components/HeroSection.tsx:128:14"
-              data-lov-name="TrendingUp" data-component-path="src/components/HeroSection.tsx" data-component-line="128"
-              data-component-file="HeroSection.tsx" data-component-name="TrendingUp"
-              data-component-content="%7B%22className%22%3A%22w-6%20h-6%22%7D">
-              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-              <polyline points="16 7 22 7 22 13"></polyline>
-            </svg>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="p-10 bg-white">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-      <h2 class="font-mono text-md font-semibold uppercase tracking-widest text-gray-600 data-[dark]:text-gray-400"><a
-          href="{{url_for('all_companies')}}">Trusted by Companies</a></h2>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 mt-8">
-        <div>
-          <img alt="" src="/static/images/logo1.svg" class="mx-2  opacity-50 mx-auto mb-2" width="150"
-            height="50" />
-        </div>
-
-        <div>
-          <img alt="" src="/static/images/logo2.svg" class="mx-2  opacity-50 mx-auto mb-2" width="150"
-            height="50" />
-        </div>
-
-        <div>
-          <img alt="" src="/static/images/logo3.svg" class="mx-2  opacity-50 mx-auto mb-2" width="150"
-            height="50" />
-        </div>
-
-        <div>
-          <img alt="" src="/static/images/logo4.svg" class="mx-2  opacity-50 mx-auto mb-2" width="150"
-            height="50" />
-        </div>
-
-        <div>
-          <img alt="" src="/static/images/logo5.svg" class="mx-2  opacity-50 mx-auto mb-2" width="150"
-            height="50" />
-        </div>
-
-        <div>
-          <img alt="" src="/static/images/logo6.svg" class="mx-2  opacity-50 mx-auto mb-2" width="125"
-            height="50" />
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-
-  <!--Start Features Section-->
-
-  <div class="container mx-auto px-6 py-20">
-    <div class="text-center max-w-3xl mx-auto mb-16">
-      <h2 class="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">Revolutionize Your<span
-          class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"> Hiring
-          Process</span></h2>
-      <p class="text-xl text-gray-600">Harness the power of artificial intelligence to transform how you discover,
-        evaluate, and hire top talent.</p>
-    </div>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-      <div
-        class="group p-8 rounded-lg border bg-white shadow-sm hover:shadow-lg transition-all duration-300 animate-fade-in"
-        style="animation-delay: 0ms;">
-        <div
-          class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="lucide lucide-brain w-8 h-8 text-blue-600" data-lov-id="src/components/FeaturesSection.tsx:75:18"
-            data-lov-name="Icon" data-component-path="src/components/FeaturesSection.tsx" data-component-line="75"
-            data-component-file="FeaturesSection.tsx" data-component-name="Icon" data-component-content="%7B%7D">
-            <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z">
-            </path>
-            <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z">
-            </path>
-            <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path>
-            <path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path>
-            <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path>
-            <path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path>
-            <path d="M19.938 10.5a4 4 0 0 1 .585.396"></path>
-            <path d="M6 18a4 4 0 0 1-1.967-.516"></path>
-            <path d="M19.967 17.484A4 4 0 0 1 18 18"></path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-gray-900 mb-4">Applicant Tracking System</h3>
-        <p class="text-gray-600 leading-relaxed">Streamlines recruitment, automates tasks, and offers a real-time
-          dashboard for hiring efficiency.</p>
-      </div>
-      <div
-        class="group p-8 rounded-lg border bg-white shadow-sm hover:shadow-lg transition-all duration-300 animate-fade-in"
-        style="animation-delay: 100ms;">
-        <div
-          class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="lucide lucide-zap w-8 h-8 text-purple-600" data-lov-id="src/components/FeaturesSection.tsx:75:18"
-            data-lov-name="Icon" data-component-path="src/components/FeaturesSection.tsx" data-component-line="75"
-            data-component-file="FeaturesSection.tsx" data-component-name="Icon" data-component-content="%7B%7D">
-            <path
-              d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z">
-            </path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-gray-900 mb-4">Automated Resume Screening</h3>
-        <p class="text-gray-600 leading-relaxed">AI scans resumes, extracts key details, and ranks candidates by job
-          match accuracy.</p>
-      </div>
-      <div
-        class="group p-8 rounded-lg border bg-white shadow-sm hover:shadow-lg transition-all duration-300 animate-fade-in"
-        style="animation-delay: 200ms;">
-        <div
-          class="w-16 h-16 bg-indigo-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="lucide lucide-target w-8 h-8 text-indigo-600" data-lov-id="src/components/FeaturesSection.tsx:75:18"
-            data-lov-name="Icon" data-component-path="src/components/FeaturesSection.tsx" data-component-line="75"
-            data-component-file="FeaturesSection.tsx" data-component-name="Icon" data-component-content="%7B%7D">
-            <circle cx="12" cy="12" r="10"></circle>
-            <circle cx="12" cy="12" r="6"></circle>
-            <circle cx="12" cy="12" r="2"></circle>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-gray-900 mb-4">Candidate Matching</h3>
-        <p class="text-gray-600 leading-relaxed">Uses algorithms to match candidates with jobs by analyzing skills,
-          experience, and fit.</p>
-      </div>
-      <div
-        class="group p-8 rounded-lg border bg-white shadow-sm hover:shadow-lg transition-all duration-300 animate-fade-in"
-        style="animation-delay: 300ms;">
-        <div
-          class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="lucide lucide-shield w-8 h-8 text-green-600" data-lov-id="src/components/FeaturesSection.tsx:75:18"
-            data-lov-name="Icon" data-component-path="src/components/FeaturesSection.tsx" data-component-line="75"
-            data-component-file="FeaturesSection.tsx" data-component-name="Icon" data-component-content="%7B%7D">
-            <path
-              d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z">
-            </path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-gray-900 mb-4">Job Description Optimization</h3>
-        <p class="text-gray-600 leading-relaxed">AI refines job postings using clear, inclusive language, analyzing past
-          successes for inspiration.</p>
-      </div>
-      <div
-        class="group p-8 rounded-lg border bg-white shadow-sm hover:shadow-lg transition-all duration-300 animate-fade-in"
-        style="animation-delay: 400ms;">
-        <div
-          class="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="lucide lucide-chart-column w-8 h-8 text-orange-600"
-            data-lov-id="src/components/FeaturesSection.tsx:75:18" data-lov-name="Icon"
-            data-component-path="src/components/FeaturesSection.tsx" data-component-line="75"
-            data-component-file="FeaturesSection.tsx" data-component-name="Icon" data-component-content="%7B%7D">
-            <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
-            <path d="M18 17V9"></path>
-            <path d="M13 17V5"></path>
-            <path d="M8 17v-3"></path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-gray-900 mb-4">Personalized Outreach</h3>
-        <p class="text-gray-600 leading-relaxed">Crafts tailored emails or messages to candidates based on their
-          profiles, skills, or interests</p>
-      </div>
-      <div
-        class="group p-8 rounded-lg border bg-white shadow-sm hover:shadow-lg transition-all duration-300 animate-fade-in"
-        style="animation-delay: 500ms;">
-        <div
-          class="w-16 h-16 bg-pink-100 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="lucide lucide-users w-8 h-8 text-pink-600" data-lov-id="src/components/FeaturesSection.tsx:75:18"
-            data-lov-name="Icon" data-component-path="src/components/FeaturesSection.tsx" data-component-line="75"
-            data-component-file="FeaturesSection.tsx" data-component-name="Icon" data-component-content="%7B%7D">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-gray-900 mb-4">Analytics</h3>
-        <p class="text-gray-600 leading-relaxed">Provides real-time recruitment insights with visualizations on
-          time-to-hire, sources, and pipeline.</p>
-      </div>
-    </div>
-  </div>
-
-
-  <!--End Features Section-->
-  <div class="w-full bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-    <section class="container mx-auto px-6 py-20">
-      <div class="">
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <h2 class="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">Loved by HR Teams<span
-              class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"> Worldwide</span></h2>
-          <p class="text-xl text-gray-600">See how leading companies are transforming their recruitment with our
-            AI-powered platform</p>
-        </div>
-
-
-        <div class="grid lg:grid-cols-3 gap-8">
-          <div
-            class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 group animate-fade-in"
-            style="animation-delay: 0ms;">
-            <div class="flex items-center mb-6">
-              <div class="flex text-yellow-400"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round" class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg></div>
-            </div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              class="lucide lucide-quote w-8 h-8 text-blue-500 mb-4 opacity-50"
-              data-lov-id="src/components/TestimonialsSection.tsx:62:14" data-lov-name="Quote"
-              data-component-path="src/components/TestimonialsSection.tsx" data-component-line="62"
-              data-component-file="TestimonialsSection.tsx" data-component-name="Quote"
-              data-component-content="%7B%22className%22%3A%22w-8%20h-8%20text-blue-500%20mb-4%20opacity-50%22%7D">
-              <path
-                d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z">
-              </path>
-              <path
-                d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z">
-              </path>
-            </svg>
-            <p class="text-gray-700 text-lg leading-relaxed mb-6">"Hiregen has transformed our hiring process. We now
-              find qualified candidates in half the time with better results."</p>
-            <div class="flex items-center">
-              <div
-                class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold mr-4 group-hover:scale-110 transition-transform duration-300">
-                JT</div>
-              <div>
-                <div class="font-semibold text-gray-900">James T.</div>
-                <div class="text-gray-600 text-sm">Talent Acquisition Lead</div>
-              </div>
+            <div class="score" role="img" aria-label="Example AI match score: 92 overall, skills 94, experience 88, education 90">
+              <div class="score-top"><b>AI match score</b><span>92</span></div>
+              <p>Senior Frontend Developer, example</p>
+              <ul class="bars" aria-hidden="true">
+                <li>Skills<i style="--v:94%"></i><em>94</em></li>
+                <li>Experience<i style="--v:88%"></i><em>88</em></li>
+                <li>Education<i style="--v:90%"></i><em>90</em></li>
+              </ul>
             </div>
-          </div>
-          <div
-            class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 group animate-fade-in"
-            style="animation-delay: 200ms;">
-            <div class="flex items-center mb-6">
-              <div class="flex text-yellow-400"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round" class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg></div>
-            </div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              class="lucide lucide-quote w-8 h-8 text-blue-500 mb-4 opacity-50"
-              data-lov-id="src/components/TestimonialsSection.tsx:62:14" data-lov-name="Quote"
-              data-component-path="src/components/TestimonialsSection.tsx" data-component-line="62"
-              data-component-file="TestimonialsSection.tsx" data-component-name="Quote"
-              data-component-content="%7B%22className%22%3A%22w-8%20h-8%20text-blue-500%20mb-4%20opacity-50%22%7D">
-              <path
-                d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z">
-              </path>
-              <path
-                d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z">
-              </path>
-            </svg>
-            <p class="text-gray-700 text-lg leading-relaxed mb-6">"The AI matching technology is incredibly accurate.
-              We've seen a 40% increase in successful hires since implementing this platform."</p>
-            <div class="flex items-center">
-              <div
-                class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold mr-4 group-hover:scale-110 transition-transform duration-300">
-                MR</div>
-              <div>
-                <div class="font-semibold text-gray-900">Mark R.</div>
-                <div class="text-gray-600 text-sm">Operations Manager</div>
-              </div>
-            </div>
-          </div>
-          <div
-            class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 group animate-fade-in"
-            style="animation-delay: 400ms;">
-            <div class="flex items-center mb-6">
-              <div class="flex text-yellow-400"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round" class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-star w-5 h-5 fill-current"
-                  data-lov-id="src/components/TestimonialsSection.tsx:57:20" data-lov-name="Star"
-                  data-component-path="src/components/TestimonialsSection.tsx" data-component-line="57"
-                  data-component-file="TestimonialsSection.tsx" data-component-name="Star"
-                  data-component-content="%7B%22className%22%3A%22w-5%20h-5%20fill-current%22%7D">
-                  <path
-                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                  </path>
-                </svg></div>
-            </div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              class="lucide lucide-quote w-8 h-8 text-blue-500 mb-4 opacity-50"
-              data-lov-id="src/components/TestimonialsSection.tsx:62:14" data-lov-name="Quote"
-              data-component-path="src/components/TestimonialsSection.tsx" data-component-line="62"
-              data-component-file="TestimonialsSection.tsx" data-component-name="Quote"
-              data-component-content="%7B%22className%22%3A%22w-8%20h-8%20text-blue-500%20mb-4%20opacity-50%22%7D">
-              <path
-                d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z">
-              </path>
-              <path
-                d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z">
-              </path>
-            </svg>
-            <p class="text-gray-700 text-lg leading-relaxed mb-6">"As a small business, our recruiting resources are
-              limited. Hiregen gives us enterprise-level recruitment capabilities at a fraction of the cost."</p>
-            <div class="flex items-center">
-              <div
-                class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold mr-4 group-hover:scale-110 transition-transform duration-300">
-                SM</div>
-              <div>
-                <div class="font-semibold text-gray-900">Sarah M.</div>
-                <div class="text-gray-600 text-sm">HR Manager at TechVision</div>
-              </div>
-            </div>
-          </div>
+            <figcaption class="sr">The HireGen dashboard with an example AI match score</figcaption>
+          </figure>
         </div>
+        <dl class="facts" aria-label="Plan highlights">
+          <div><dt>Free plan</dt><dd>50 active jobs</dd></div>
+          <div><dt>Paid plans</dt><dd>From $20 per user a month</dd></div>
+          <div><dt>Free trial</dt><dd>30 days on paid plans</dd></div>
+          <div><dt>Careers page</dt><dd>On your own subdomain</dd></div>
+        </dl>
+      </div>
     </section>
-  </div>
 
-
-  <section class="py-20 sm:py-32" id="faq">
-    <div class="mx-auto max-w-7xl px-0 sm:px-6 lg:px-8">
-      <div>
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
-          <div class="mx-auto max-w-4xl ">
-            <h2 class="text-4xl lg:text-5xl font-bold text-gray-900 mb-12">Frequently asked <span
-                class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">questions</span></h2>
-
-            <!-- Shipping Section -->
-            <div id="faq1"
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton1" aria-controls="para1" aria-expanded="false" onclick="toggleFaq(1)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">What services do you offer?</h3>
-                <span id="icon1" class="text-gray-800">
-                  <!-- Plus Icon -->
-                  <svg id="plusIcon1" class="block" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <!-- Minus Icon -->
-                  <svg id="minusIcon1" class="hidden" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para1" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">We offer advanced AI
-                recruitment tools including an ATS, resume parsing, customizable career pages, and more to streamline
-                your hiring process.</p>
-            </div>
-
-            <div
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton2" aria-controls="para2" aria-expanded="false" onclick="toggleFaq(2)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">How can I get started with Hiregen?</h3>
-                <span class="text-gray-800">
-                  <svg id="plusIcon2" class="block" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <svg id="minusIcon2" class="hidden" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para2" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">Simply click the "Get
-                Started" button on our homepage to sign up for a free 30-day trial. No credit card is required.</p>
-            </div>
-
-            <div
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton3" aria-controls="para3" aria-expanded="false" onclick="toggleFaq(3)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">What sets Hiregen apart from competitors?</h3>
-                <span class="text-gray-800">
-                  <svg id="plusIcon3" class="block" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <svg id="minusIcon3" class="hidden" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para3" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">Our advanced AI technology
-                and user-friendly interface make recruitment efficient and effective, helping you attract, evaluate, and
-                hire top talent seamlessly.</p>
-            </div>
-
-            <div
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton4" aria-controls="para4" aria-expanded="false" onclick="toggleFaq(4)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">Can I customize my career pages?</h3>
-                <span class="text-gray-800">
-                  <svg id="plusIcon4" class="block" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <svg id="minusIcon4" class="hidden" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para4" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">Yes, Hiregen provides
-                customizable career page options to showcase your brand and company culture, attracting the best talent.
-              </p>
-            </div>
-
-            <div
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton5" aria-controls="para5" aria-expanded="false" onclick="toggleFaq(5)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">Is Hiregen suitable for small businesses?</h3>
-                <span class="text-gray-800">
-                  <svg id="plusIcon5" class="block" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <svg id="minusIcon5" class="hidden" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para5" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">Absolutely! Hiregen is
-                designed to be scalable and user-friendly, making it ideal for businesses of all sizes.</p>
-            </div>
-
-            <div
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton6" aria-controls="para6" aria-expanded="false" onclick="toggleFaq(6)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">Does Hiregen integrate with other platforms?</h3>
-                <span class="text-gray-800">
-                  <svg id="plusIcon6" class="block" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <svg id="minusIcon6" class="hidden" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para6" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">Yes, Hiregen integrates
-                seamlessly with popular HR tools, job boards, and productivity platforms to streamline your workflow.
-              </p>
-            </div>
-
-            <div
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton7" aria-controls="para7" aria-expanded="false" onclick="toggleFaq(7)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">What kind of support does Hiregen offer?</h3>
-                <span class="text-gray-800">
-                  <svg id="plusIcon7" class="block" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <svg id="minusIcon7" class="hidden" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para7" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">We provide 24/7 customer
-                support via chat, email, and phone, along with detailed documentation and tutorials.</p>
-            </div>
-
-            <div
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton8" aria-controls="para8" aria-expanded="false" onclick="toggleFaq(8)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">Can I track recruitment analytics with Hiregen?
-                </h3>
-                <span class="text-gray-800">
-                  <svg id="plusIcon8" class="block" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <svg id="minusIcon8" class="hidden" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para8" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">Yes, Hiregen offers
-                comprehensive analytics to help you monitor hiring performance, track metrics, and make data-driven
-                decisions.</p>
-            </div>
-
-            <div
-              class="my-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-              <button type="button" id="faqButton9" aria-controls="para9" aria-expanded="false" onclick="toggleFaq(9)"
-                class="w-full px-8 py-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-200 cursor-pointer">
-                <h3 class="text-lg font-semibold text-gray-900 pr-4">Is my data secure with Hiregen?</h3>
-                <span class="text-gray-800">
-                  <svg id="plusIcon9" class="block" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M10 4.1665V15.8332" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                  <svg id="minusIcon9" class="hidden" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                    <path d="M4.16602 10H15.8327" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
-              </button>
-              <p id="para9" class="hidden text-gray-700 leading-relaxed text-base px-8 pb-6">Absolutely! Hiregen uses
-                advanced encryption and follows strict data protection protocols to ensure your information remains safe
-                and confidential.</p>
-            </div>
-
-
-          </div>
-
-        </div>
-
+    {% if customer_logos %}
+    <section aria-label="Companies using HireGen" style="padding:56px 0 0">
+      <div class="wrap">
+        <p class="muted" style="font-size:15px">Used by hiring teams at</p>
+        <div class="logos">{% for l in customer_logos %}<a href="{{ l.url }}" rel="nofollow"><img src="{{ l.src }}" alt="{{ l.name }}" height="28" loading="lazy"></a>{% endfor %}</div>
       </div>
+    </section>
+    {% endif %}
 
-    </div>
-
-  </section>
-
-
-
-
-
-  <div class="w-full bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-    <section class="container mx-auto px-6 py-20">
-      <div class="">
-        <div class="text-center mb-16">
-          <h2 class="text-4xl lg:text-5xl font-bold text-gray-900 mb-6">Why choose<span
-              class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"> HireGen?</span>
-          </h2>
-          <p class="text-xl text-gray-600">We've flipped the script on traditional hiring to benefit both talent and
-            companies.</p>
+    <section class="section" aria-labelledby="what-title">
+      <div class="wrap overview">
+        <div>
+          <h2 id="what-title">What is HireGen?</h2>
+          <p class="lead">HireGen is AI recruitment software that combines an applicant tracking system (ATS), AI resume screening, candidate matching, a recruitment CRM and branded careers pages in one web app. It is used by employers, staffing agencies and job board owners to manage hiring from job post to offer.</p>
+          <p style="margin-top:18px">AI recruitment software, also called AI recruiting or AI hiring software, uses AI to take over repetitive hiring work such as reading resumes and shortlisting applicants. In HireGen, recruiters publish jobs, collect applications, see applicants ranked by fit and move candidates from first contact to offer. Small businesses can start on the free plan. Staffing agencies and job board owners use the same platform to manage clients, placements and multi-employer job boards.</p>
+          <p>HireGen publishes its prices and lets you start without a credit card or a sales call.</p>
         </div>
+        <dl class="kv" aria-label="HireGen at a glance">
+          <div><dt>Category</dt><dd>Recruitment software and applicant tracking system</dd></div>
+          <div><dt>Best for</dt><dd>Small and mid-sized employers, staffing agencies, job board owners</dd></div>
+          <div><dt>AI features</dt><dd>Resume parsing, resume screening and ranking, candidate matching, AI interviews, recruitment chatbots</dd></div>
+          <div><dt>Free plan</dt><dd>Up to 50 active job postings</dd></div>
+          <div><dt>Paid plans</dt><dd>Professional $20 and Enterprise $50 per user a month, billed annually</dd></div>
+          <div><dt>Platform</dt><dd>Web app for any modern browser</dd></div>
+          <div><dt>Last updated</dt><dd><time datetime="{{ updated_iso }}">{{ updated_text }}</time></dd></div>
+        </dl>
+      </div>
+    </section>
 
-        <div class="grid lg:grid-cols-2 gap-12">
+    <section class="section section--mist" aria-labelledby="feat-title">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="feat-title">Everything you need to hire, in one recruitment platform</h2>
+          <p class="lead">Start with the applicant tracking system and add AI where it saves the most time.</p>
+        </div>
+        <div class="index">
+          {% for key, title, sub in groups %}
+          <section aria-labelledby="g-{{ key }}">
+            <h3 id="g-{{ key }}">{{ title }}</h3>
+            <p class="sub">{{ sub }}</p>
+            <ul>
+              {% for endpoint, name, desc, g in features if g == key %}
+              <li><a href="{{ url_for(endpoint) }}"><strong>{{ name }}</strong><span>{{ desc }}</span></a></li>
+              {% endfor %}
+            </ul>
+          </section>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Product highlights">
+      <div class="wrap">
+        <div class="spot">
+          <div class="spot-media">{{ pic("ai-candidate-matching", "AI candidate matching: candidate profiles compared with a job description and ranked by fit") }}</div>
           <div>
-            <div class="flex items-center mb-8">
-              <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4"><svg
-                  xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-users h-6 w-6 text-purple-600"
-                  data-lov-id="src/components/BenefitsSection.tsx:58:16" data-lov-name="Users"
-                  data-component-path="src/components/BenefitsSection.tsx" data-component-line="58"
-                  data-component-file="BenefitsSection.tsx" data-component-name="Users"
-                  data-component-content="%7B%22className%22%3A%22h-6%20w-6%20text-purple-600%22%7D">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg></div>
-              <h3 class="text-2xl font-bold text-gray-900">For Talented Professionals</h3>
-            </div>
-            <div class="space-y-6">
-              <div
-                class="rounded-lg border bg-white text-card-foreground border-none shadow-sm hover:shadow-md transition-shadow">
-                <div class="p-6">
-                  <div class="flex items-start space-x-4">
-                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-dollar-sign h-5 w-5 text-purple-600"
-                        data-lov-id="src/components/BenefitsSection.tsx:69:24" data-lov-name="benefit.icon"
-                        data-component-path="src/components/BenefitsSection.tsx" data-component-line="69"
-                        data-component-file="BenefitsSection.tsx" data-component-name="benefit.icon"
-                        data-component-content="%7B%22className%22%3A%22h-5%20w-5%20text-purple-600%22%7D">
-                        <line x1="12" x2="12" y1="2" y2="22"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 class="font-semibold text-gray-900 mb-2">Premium Opportunities</h4>
-                      <p class="text-gray-600">Access high-paying roles that match your expertise level</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="rounded-lg border bg-white text-card-foreground border-none shadow-sm hover:shadow-md transition-shadow">
-                <div class="p-6">
-                  <div class="flex items-start space-x-4">
-                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-clock h-5 w-5 text-purple-600"
-                        data-lov-id="src/components/BenefitsSection.tsx:69:24" data-lov-name="benefit.icon"
-                        data-component-path="src/components/BenefitsSection.tsx" data-component-line="69"
-                        data-component-file="BenefitsSection.tsx" data-component-name="benefit.icon"
-                        data-component-content="%7B%22className%22%3A%22h-5%20w-5%20text-purple-600%22%7D">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 class="font-semibold text-gray-900 mb-2">Save Time</h4>
-                      <p class="text-gray-600">Let companies find you instead of endless job applications</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="rounded-lg border bg-white text-card-foreground border-none shadow-sm hover:shadow-md transition-shadow">
-                <div class="p-6">
-                  <div class="flex items-start space-x-4">
-                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-star h-5 w-5 text-purple-600"
-                        data-lov-id="src/components/BenefitsSection.tsx:69:24" data-lov-name="benefit.icon"
-                        data-component-path="src/components/BenefitsSection.tsx" data-component-line="69"
-                        data-component-file="BenefitsSection.tsx" data-component-name="benefit.icon"
-                        data-component-content="%7B%22className%22%3A%22h-5%20w-5%20text-purple-600%22%7D">
-                        <path
-                          d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z">
-                        </path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 class="font-semibold text-gray-900 mb-2">Showcase Skills</h4>
-                      <p class="text-gray-600">Highlight your unique talents with detailed profiles</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <h2>See the strongest candidates first</h2>
+            <p class="lead">HireGen reads every resume, compares it with the job and ranks applicants by fit, so your time goes to the people most likely to be hired.</p>
+            <ul class="ticks">
+              <li><svg class="check"><use href="#i-check"/></svg>Resumes parsed into structured profiles automatically</li>
+              <li><svg class="check"><use href="#i-check"/></svg>Separate match scores for skills, experience and education</li>
+              <li><svg class="check"><use href="#i-check"/></svg>Filter and sort applicants across every open job</li>
+            </ul>
+            <a class="textlink" href="{{ url_for('ai_candidate_matching') }}">How AI candidate matching works</a>
           </div>
+        </div>
+        <div class="spot spot--rev">
+          <div class="spot-media">{{ pic("recruitment-crm-outreach", "Recruiter sending personalised outreach to a candidate from the recruitment CRM") }}</div>
           <div>
-            <div class="flex items-center mb-8">
-              <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4"><svg
-                  xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="lucide lucide-building2 h-6 w-6 text-blue-600"
-                  data-lov-id="src/components/BenefitsSection.tsx:85:16" data-lov-name="Building2"
-                  data-component-path="src/components/BenefitsSection.tsx" data-component-line="85"
-                  data-component-file="BenefitsSection.tsx" data-component-name="Building2"
-                  data-component-content="%7B%22className%22%3A%22h-6%20w-6%20text-blue-600%22%7D">
-                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
-                  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
-                  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path>
-                  <path d="M10 6h4"></path>
-                  <path d="M10 10h4"></path>
-                  <path d="M10 14h4"></path>
-                  <path d="M10 18h4"></path>
-                </svg></div>
-              <h3 class="text-2xl font-bold text-gray-900">For Growing Companies</h3>
-            </div>
-            <div class="space-y-6">
-              <div
-                class="rounded-lg border bg-white text-card-foreground border-none shadow-sm hover:shadow-md transition-shadow">
-                <div class="p-6">
-                  <div class="flex items-start space-x-4">
-                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0"><svg
-                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-users h-5 w-5 text-blue-600"
-                        data-lov-id="src/components/BenefitsSection.tsx:96:24" data-lov-name="benefit.icon"
-                        data-component-path="src/components/BenefitsSection.tsx" data-component-line="96"
-                        data-component-file="BenefitsSection.tsx" data-component-name="benefit.icon"
-                        data-component-content="%7B%22className%22%3A%22h-5%20w-5%20text-blue-600%22%7D">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                      </svg></div>
-                    <div>
-                      <h4 class="font-semibold text-gray-900 mb-2">Pre-vetted Talent</h4>
-                      <p class="text-gray-600">Access a curated pool of exceptional professionals</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="rounded-lg border bg-white text-card-foreground border-none shadow-sm hover:shadow-md transition-shadow">
-                <div class="p-6">
-                  <div class="flex items-start space-x-4">
-                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0"><svg
-                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-shield h-5 w-5 text-blue-600"
-                        data-lov-id="src/components/BenefitsSection.tsx:96:24" data-lov-name="benefit.icon"
-                        data-component-path="src/components/BenefitsSection.tsx" data-component-line="96"
-                        data-component-file="BenefitsSection.tsx" data-component-name="benefit.icon"
-                        data-component-content="%7B%22className%22%3A%22h-5%20w-5%20text-blue-600%22%7D">
-                        <path
-                          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z">
-                        </path>
-                      </svg></div>
-                    <div>
-                      <h4 class="font-semibold text-gray-900 mb-2">Quality Guarantee</h4>
-                      <p class="text-gray-600">Our screening process ensures top-tier candidates</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="rounded-lg border bg-white text-card-foreground border-none shadow-sm hover:shadow-md transition-shadow">
-                <div class="p-6">
-                  <div class="flex items-start space-x-4">
-                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0"><svg
-                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-clock h-5 w-5 text-blue-600"
-                        data-lov-id="src/components/BenefitsSection.tsx:96:24" data-lov-name="benefit.icon"
-                        data-component-path="src/components/BenefitsSection.tsx" data-component-line="96"
-                        data-component-file="BenefitsSection.tsx" data-component-name="benefit.icon"
-                        data-component-content="%7B%22className%22%3A%22h-5%20w-5%20text-blue-600%22%7D">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                      </svg></div>
-                    <div>
-                      <h4 class="font-semibold text-gray-900 mb-2">Faster Hiring</h4>
-                      <p class="text-gray-600">Reduce time-to-hire with motivated candidates</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <h2>Keep every relationship in one place</h2>
+            <p class="lead">The recruitment CRM holds candidates, client companies and conversations together, so outreach is personal and nothing slips through.</p>
+            <ul class="ticks">
+              <li><svg class="check"><use href="#i-check"/></svg>One record per candidate across every job and client</li>
+              <li><svg class="check"><use href="#i-check"/></svg>Notes, stages and history your whole team can see</li>
+              <li><svg class="check"><use href="#i-check"/></svg>Built for agencies and in-house teams alike</li>
+            </ul>
+            <a class="textlink" href="{{ url_for('recruitment_crm_product') }}">Explore the recruitment CRM</a>
           </div>
         </div>
       </div>
     </section>
-  </div>
 
-
-  <div class="container px-6 mx-auto py-20">
-    <div class="bg-blue-50 rounded-3xl p-12 text-center">
-      <h3 class="text-3xl md:text-4xl font-bold mb-6">Ready to Transform Your Hiring Process?</h3>
-      <p class="text-xl mb-8 max-w-2xl mx-auto">Join industry leaders who trust our platform to build
-        exceptional teams. Start your free trial today.</p>
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="{{url_for('register')}}"
-          class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 bg-blue-600 hover:bg-primary/90 h-11 rounded-full group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 sm:px-16 py-6 text-base sm:text-lg">Try
-          for free - No credit card required<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round"
-            class="lucide lucide-arrow-right ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform"
-            data-lov-id="src/components/HeroSection.tsx:55:16" data-lov-name="ArrowRight"
-            data-component-path="src/components/HeroSection.tsx" data-component-line="55"
-            data-component-file="HeroSection.tsx" data-component-name="ArrowRight"
-            data-component-content="%7B%22className%22%3A%22ml-2%20w-5%20h-5%20group-hover%3Atranslate-x-1%20transition-transform%22%7D">
-            <path d="M5 12h14"></path>
-            <path d="m12 5 7 7-7 7"></path>
-          </svg></a>
+    <section class="section section--mist" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="how-title">How AI recruitment works in HireGen</h2>
+          <p class="lead">Four steps from job post to hire. AI does the sorting; your team makes the decisions.</p>
+        </div>
+        {%- set step_sizes = "(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 280px" %}
+        <ol class="steps">
+          <li><figure>{{ pic("applicant-tracking-system", "Applicant tracking system showing candidates as applied, interviewing and offered", sizes=step_sizes) }}</figure><h3>Post the job</h3><p>Create a job once and publish it on your careers page. AI can help tighten the job description.</p></li>
+          <li><figure>{{ pic("ai-resume-screening", "AI resume screening ranking resumes on a computer screen", sizes=step_sizes) }}</figure><h3>Screen with AI</h3><p>Resumes are parsed automatically and every applicant gets a match score against the job requirements.</p></li>
+          <li><figure>{{ pic("interview-scheduling", "Recruiter scheduling candidate interviews on a calendar", sizes=step_sizes) }}</figure><h3>Interview and decide</h3><p>Shortlist the top matches, schedule interviews and share feedback with your hiring team.</p></li>
+          <li><figure>{{ pic("recruitment-analytics", "Recruitment analytics charts for hiring sources and time to hire", sizes=step_sizes) }}</figure><h3>Hire and improve</h3><p>Make the offer, then use recruitment analytics to see where candidates come from and where hiring slows down.</p></li>
+        </ol>
       </div>
-    </div>
+    </section>
 
-  </div>
-  <!-- <script>
-    document.getElementById('contactForm').addEventListener('submit', async function (event) {
-        event.preventDefault();
-
-        const name = document.getElementById('name').value;
-        const email = document.getElementById('email').value;
-        const message = document.getElementById('message').value;
-
-        try {
-            // Execute reCAPTCHA and get the token
-            grecaptcha.ready(async function () {
-                const recaptchaToken = await grecaptcha.execute('6LfjmMUqAAAAAM5YMYcXwGqaUN6mK8UAG4j0zjrT', { action: 'submit' });
-
-                // Include the reCAPTCHA token in the form data
-                const formData = {
-                    name: name,
-                    email: email,
-                    message: message,
-                    'g-recaptcha-response': recaptchaToken
-                };
-
-                // Submit the form data to the server
-                const response = await fetch('/homepage_contact_form_submission', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(formData)
-                });
-
-                if (response.ok) {
-                    // Show the thank-you message
-                    document.getElementById('contactForm').style.display = 'none';
-                    document.getElementById('thankYouMessage').style.display = 'block';
-                } else {
-                    alert('There was an error submitting your message. Please try again.');
-                }
-            });
-        } catch (error) {
-            console.error('Error:', error);
-            alert('There was an error submitting your message. Please try again.');
-        }
-    });
-</script> -->
-  <footer class="bg-white py-10 sm:py-20 border-y border-gray-200">
-    <div class="container mx-auto px-6 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-        <div>
-          <h3 class="mb-4 font-semibold">Services</h3>
-          <ul class="flex flex-col gap-y-3 text-base">
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('ai_recruitment_service')}}">AI Recruitment</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('candidate_screening_service')}}">Candidate Screening</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('resume_parsing_service')}}">Resume Parsing</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('career_site_service')}}">Career Site</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('interview_scheduling_service')}}">Interview Scheduling</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="mb-4 font-semibold">Products</h3>
-          <ul class="flex flex-col gap-y-3 text-base">
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('recruitment_software_product')}}">Recruitment Software</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('applicant_tracking_product')}}">Applicant Tracking Software</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('recruitment_crm_product')}}">Recruitment CRM</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('staffing_software_product')}}">Staffing Software</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('job_board_product')}}">Job Board Software</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="mb-4 font-semibold">AI Recruitment Tools</h3>
-          <ul class="flex flex-col gap-y-3 text-base">
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('ai_agents')}}">AI Agents</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('recruitment_chatbots')}}">Recruitment Chatbots</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('ai_candidate_matching')}}">AI Candidate Matching</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('ai_job_matching')}}">AI Job Matching</a></li>
-            <li><a class="text-slate-600 hover:text-slate-900 dark:hover:text-slate-300"
-                href="{{url_for('ai_interview')}}">AI Interview</a></li>
-          </ul>
-        </div>
-        <div>
-          <div class="logo"><a href="{{url_for('index')}}">
-              <Image alt="Logo" src="/static/images/logo.webp" class="w-auto h-6" width="6659" height="1086" />
-            </a></div>
-          <p class="mt-5 text-base text-slate-500 mb-5">Hiregen.com leverages AI-driven recruitment software to
-            streamline hiring, saving time and ensuring you attract, evaluate, and hire top talent effortlessly for your
-            organization.</p>
-          <form id="newsletter-form">
-            <h3 class="text-lg font-semibold tracking-tight text-gray-700">Sign up to our newsletter <span
-                aria-hidden="true">↓</span></h3>
-            <div
-              class="mt-3 flex flex-col sm:flex-row rounded bg-white shadow-xl shadow-blue-600/5 focus-within:ring-2 focus-within:ring-blue-600 border">
-              <input type="email" required placeholder="Email address" aria-label="Email address"
-                class="sm:-my-2.5 flex-auto bg-transparent pl-6 pr-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none" />
-              <button
-                class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 mt-4 sm:mt-0 sm:ml-4 inline-flex justify-center rounded bg-slate-700 p-2 text-sm font-semibold text-white hover:bg-purple-900 focus:outline-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:text-white/70"
-                type="submit">
-                <span class="sm:not-sr-only">Subscribe</span>
-                <span class="sm:hidden"></span>
-              </button>
-            </div>
-          </form>
+    <section class="section" aria-labelledby="who-title">
+      <div class="wrap">
+        <div class="head"><h2 id="who-title">Built for the teams that hire most</h2></div>
+        <div class="aud">
+          <article><h3>Small businesses</h3><p>A free ATS to replace spreadsheets and inbox hiring, with AI ranking so you read the best resumes first.</p><a class="textlink" href="{{ url_for('applicant_tracking_product') }}">Free applicant tracking</a></article>
+          <article><h3>In-house HR teams</h3><p>Shared pipelines, interview scheduling and reporting for growing companies with several open roles.</p><a class="textlink" href="{{ url_for('recruitment_software_product') }}">Recruitment software</a></article>
+          <article><h3>Staffing agencies</h3><p>Manage clients, candidates and placements with a recruitment CRM built for agency workflows.</p><a class="textlink" href="{{ url_for('staffing_software_product') }}">Staffing software</a></article>
+          <article><h3>Job board owners</h3><p>Launch a niche job board where many employers post jobs and candidates apply.</p><a class="textlink" href="{{ url_for('job_board_product') }}">Job board software</a></article>
         </div>
       </div>
-    </div>
-  </footer>
-  <section class="bg-white py-6 sm:py-6">
-    <div class="container mx-auto px-6 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
-        <nav class="flex flex-wrap justify-center sm:justify-start space-x-4 gap-y-3 text-sm text-slate-700">
-          <a class="hover:text-indigo-600" href="{{url_for('privacy_policy')}}">Privacy Policy</a>
-          <a class="hover:text-indigo-600" href="{{url_for('terms_of_service')}}">Terms of Service</a>
-          <a class="hover:text-indigo-600" href="{{url_for('homepage_contactus_submission')}}">Contact</a>
-          <a class="hover:text-indigo-600" href="{{url_for('faqs')}}">FAQ</a>
-          <a class="hover:text-indigo-600" href="{{url_for('about_us')}}">About</a>
-          <a class="hover:text-indigo-600" href="https://hiregen.hiregen.com">Careers</a>
-          <a class="hover:text-indigo-600" href="{{url_for('sitemap_table')}}">SiteMap</a>
-          <a class="hover:text-indigo-600" href="{{url_for('rss_feeds_index')}}">RSS Feeds</a>
+    </section>
 
-        </nav>
-        <div class="flex justify-center sm:justify-end space-x-4">
+    <section class="section section--mist" aria-labelledby="price-title">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="price-title">Simple, published pricing</h2>
+          <p class="lead">Start free. Upgrade when you need more active jobs or more users.</p>
+        </div>
+        <div class="plans">
+          <article class="plan">
+            <h3>Starter</h3><p class="for">For small teams getting started with AI recruitment</p>
+            <p class="amt">$0</p><span class="unit">Free plan</span>
+            <ul><li><svg class="check"><use href="#i-check"/></svg>50 active job postings</li><li><svg class="check"><use href="#i-check"/></svg>Applicant tracking</li><li><svg class="check"><use href="#i-check"/></svg>Careers page on your subdomain</li></ul>
+            <a class="btn btn--secondary" href="{{ url_for('register') }}">Start free</a>
+          </article>
+          <article class="plan plan--pop">
+            <h3>Professional <span class="label">Most popular</span></h3><p class="for">For growing companies with several hiring managers</p>
+            <p class="amt">$20</p><span class="unit">Per user a month, billed annually</span>
+            <ul><li><svg class="check"><use href="#i-check"/></svg>100 active job postings</li><li><svg class="check"><use href="#i-check"/></svg>Built for team hiring</li><li><svg class="check"><use href="#i-check"/></svg>30-day free trial</li></ul>
+            <a class="btn btn--primary" href="{{ url_for('register') }}">Start 30-day trial</a>
+          </article>
+          <article class="plan">
+            <h3>Enterprise</h3><p class="for">For large organisations and agencies with complex needs</p>
+            <p class="amt">$50</p><span class="unit">Per user a month, billed annually</span>
+            <ul><li><svg class="check"><use href="#i-check"/></svg>500 job postings</li><li><svg class="check"><use href="#i-check"/></svg>For high-volume hiring</li><li><svg class="check"><use href="#i-check"/></svg>30-day free trial</li></ul>
+            <a class="btn btn--secondary" href="{{ url_for('user_view_plan') }}">See plan details</a>
+          </article>
+        </div>
+        <div class="price-foot"><span>Prices in USD, checked <time datetime="{{ updated_iso }}">{{ updated_text }}</time>.</span><a class="textlink" href="{{ url_for('user_view_plan') }}">Compare all plan features</a></div>
+      </div>
+    </section>
 
+    <section class="section" aria-labelledby="why-title">
+      <div class="wrap">
+        <div class="head"><h2 id="why-title">Why teams choose HireGen</h2></div>
+        <ul class="why">
+          <li><svg class="check"><use href="#i-check"/></svg><div><h3>A real free plan</h3><p>Up to 50 active jobs on the Starter plan, not a time-limited demo.</p></div></li>
+          <li><svg class="check"><use href="#i-check"/></svg><div><h3>Transparent pricing</h3><p>Prices are on the website. No sales call needed to find out what it costs.</p></div></li>
+          <li><svg class="check"><use href="#i-check"/></svg><div><h3>AI that explains its ranking</h3><p>Separate scores for skills, experience and education show why a candidate ranks where they do.</p></div></li>
+          <li><svg class="check"><use href="#i-check"/></svg><div><h3>Careers page out of the box</h3><p>Every company gets a branded careers page on its own subdomain.</p></div></li>
+          <li><svg class="check"><use href="#i-check"/></svg><div><h3>One platform, many hiring models</h3><p>In-house hiring, agency recruiting and job boards run on the same software.</p></div></li>
+          <li><svg class="check"><use href="#i-check"/></svg><div><h3>People stay in control</h3><p>AI sorts and suggests; recruiters and hiring managers make every decision.</p></div></li>
+        </ul>
+      </div>
+    </section>
 
-
-
-          <a href="{{ url_for('jobs_rss_feed') }}" class="text-gray-400 hover:text-indigo-600" aria-label="RSS Feed">
-            <i class="bi bi-rss-fill"></i>
-          </a>
-
+    {% if testimonials %}
+    <section class="section" aria-labelledby="proof-title" style="padding-top:0">
+      <div class="wrap">
+        <div class="head"><h2 id="proof-title">What hiring teams say</h2></div>
+        <div class="quotes">
+          {% for t in testimonials %}
+          <figure class="quote"><blockquote>“{{ t.quote }}”</blockquote><figcaption><b>{{ t.name }}</b>, {{ t.role }}{% if t.company %} at {{ t.company }}{% endif %}</figcaption></figure>
+          {% endfor %}
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+    {% endif %}
 
-  <script>
-    function openAnsSection(val) {
-      var p = document.getElementById("para" + val);
-      var icon = document.getElementById("icon" + val);
+    <section class="section section--mist" aria-labelledby="res-title">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="res-title">Recruitment guides, calculators and courses</h2>
+          <p class="lead">Free resources from the HireGen team for recruiters and HR leaders.</p>
+        </div>
+        <div class="res">
+          <section aria-labelledby="r1"><h3 id="r1">Guides</h3><ul>
+            <li><a href="/blog/what-is-recruitment-process-funnel-and-metrics-with-formulas">What is recruitment? Process, funnel and metrics</a></li>
+            <li><a href="/blog/what-is-an-ats-complete-guide-to-applicant-tracking-systems-2026">What is an ATS? Complete guide</a></li>
+            <li><a href="/blog/ai-recruitment-software-complete-guide-for-2026">AI recruitment software: complete guide</a></li>
+            <li><a href="/blog/ai-recruitment-statistics-2026-50-data-points-every-hr-leader-needs">AI recruitment statistics 2026</a></li>
+          </ul></section>
+          <section aria-labelledby="r2"><h3 id="r2">Calculators</h3><ul>
+            <li><a href="{{ url_for('resources_cost_per_hire') }}">Cost-per-hire calculator</a></li>
+            <li><a href="{{ url_for('resources_time_to_hire') }}">Time-to-hire calculator</a></li>
+            <li><a href="{{ url_for('resources_recruitment_roi') }}">Recruitment ROI calculator</a></li>
+            <li><a href="{{ url_for('resources_attrition_cost') }}">Employee attrition cost calculator</a></li>
+          </ul></section>
+          <section aria-labelledby="r3"><h3 id="r3">Compare and learn</h3><ul>
+            <li><a href="/blog/hiregen-vs-greenhouse-full-comparison-for-2026">HireGen vs Greenhouse</a></li>
+            <li><a href="/blog/hiregen-vs-lever-full-comparison-for-2026">HireGen vs Lever</a></li>
+            <li><a href="/blog/hiregen-vs-zoho-recruit-full-comparison-for-2026">HireGen vs Zoho Recruit</a></li>
+            <li><a href="{{ url_for('academy.index') }}">HireGen Academy: free AI recruitment course</a></li>
+          </ul></section>
+        </div>
+      </div>
+    </section>
 
-      p.classList.toggle("hidden");
+    <section class="section" aria-labelledby="faq-title">
+      <div class="wrap faq-grid">
+        <div class="head">
+          <h2 id="faq-title">Frequently asked questions</h2>
+          <p>Can't find your answer? See the <a href="{{ url_for('faqs') }}">full FAQ</a> or <a href="{{ url_for('homepage_contactus_submission') }}">contact us</a>.</p>
+        </div>
+        <div class="faq">
+          {% for q, a in faqs %}
+          <details{% if loop.first %} open{% endif %}><summary><h3 class="q">{{ q }}</h3></summary><p>{{ a }}{% if q in faq_links %} <a href="{{ url_for(faq_links[q][0]) }}">{{ faq_links[q][1] }}</a>.{% endif %}</p></details>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
 
-      // Rotate the icon when expanded
-      icon.classList.toggle("rotate-45");
-    }
-  </script>
+    <section class="closing" aria-labelledby="cta-title">
+      <div class="wrap">
+        <div>
+          <h2 id="cta-title">Start hiring with AI today</h2>
+          <p>Create a free account, publish your careers page and post your first job.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary" href="{{ url_for('register') }}">Start free</a>
+          <a class="btn btn--secondary" href="{{ url_for('homepage_contactus_submission') }}">Talk to sales</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  <script>
-    document.getElementById("newsletter-form").addEventListener("submit", async function (e) {
-      e.preventDefault();
-
-      const form = e.target;
-      const emailInput = form.querySelector("input[type='email']");
-      const button = form.querySelector("button");
-
-      const email = emailInput.value.trim();
-      if (!email) return;
-
-      // Disable input and button
-      emailInput.disabled = true;
-      button.disabled = true;
-      const originalText = button.innerHTML;
-      button.innerHTML = "Submitting...";
-
-      try {
-        const response = await fetch("/newsletter/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        });
-
-        const result = await response.json();
-
-        if (response.ok) {
-          button.innerHTML = "Subscribed";
-        } else {
-          alert(result.detail || "Subscription failed.");
-          emailInput.disabled = false;
-          button.disabled = false;
-          button.innerHTML = originalText;
-        }
-      } catch (err) {
-        alert("Something went wrong. Please try again.");
-        emailInput.disabled = false;
-        button.disabled = false;
-        button.innerHTML = originalText;
-      }
-    });
-  </script>
-
-  <script>
-    function toggleFaq(id) {
-      const para = document.getElementById(`para${id}`);
-      const trigger = document.getElementById(`faqButton${id}`);
-      trigger.setAttribute("aria-expanded", String(para.classList.contains("hidden")));
-      const plusIcon = document.getElementById(`plusIcon${id}`);
-      const minusIcon = document.getElementById(`minusIcon${id}`);
-
-      if (para.classList.contains("hidden")) {
-        para.classList.remove("hidden");
-        plusIcon.classList.add("hidden");
-        minusIcon.classList.remove("hidden");
-      } else {
-        para.classList.add("hidden");
-        plusIcon.classList.remove("hidden");
-        minusIcon.classList.add("hidden");
-      }
-    }
-  </script>
-
-
-  <script src="https://www.google.com/recaptcha/api.js?render=6LfjmMUqAAAAAM5YMYcXwGqaUN6mK8UAG4j0zjrT"></script>
-  <script src="https://unpkg.com/@themesberg/flowbite@1.2.0/dist/flowbite.bundle.js"></script>
-
+  {% include 'widgets/marketing_footer.html' %}
 </body>
-
 </html>

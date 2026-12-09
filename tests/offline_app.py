@@ -76,6 +76,7 @@ def build_app():
     app.jinja_env.filters['absolute_website_url'] = absolute_website_url
     # Fixture-only stand-ins for navigation. No external services.
     routes = {
+        'subscribe_newsletter':'/newsletter/subscribe',
         'login':'/employer/login','jobseeker_login':'/jobseeker/login',
         'about_us':'/aboutus','homepage_contactus_submission':'/contactus',
         'privacy_policy':'/privacy-policy','terms_of_service':'/terms-of-service',

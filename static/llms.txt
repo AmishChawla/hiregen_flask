@@ -1,0 +1,36 @@
+# HireGen
+
+> HireGen (https://hiregen.com) is AI recruitment software: a free applicant tracking system (ATS) with AI resume screening, AI candidate matching, a recruitment CRM, interview scheduling and branded careers pages. It serves small and mid-sized employers, staffing agencies and job board owners.
+
+Last updated: 2026-12-08
+
+AI recruitment software (also called AI recruiting or AI hiring software) uses AI to automate hiring tasks such as resume parsing, applicant screening and ranking, candidate matching and interview scheduling. HireGen is one such product, built on an applicant tracking system.
+
+Key facts:
+- Free Starter plan with up to 50 active job postings; no credit card required.
+- Professional: $20 per user per month (100 active jobs). Enterprise: $50 per user per month (500 job postings). Paid plans billed annually, with a 30-day free trial.
+- Each company gets a careers page at <company>.hiregen.com.
+- AI gives each applicant match scores for skills, experience and education; recruiters make the hiring decisions.
+
+## Product
+- [Recruitment software](https://hiregen.com/products/recruitment-software)
+- [Applicant tracking system](https://hiregen.com/products/applicant-tracking)
+- [Recruitment CRM](https://hiregen.com/products/recruitment-crm)
+- [Staffing software](https://hiregen.com/products/staffing-software)
+- [Job board software](https://hiregen.com/products/job-board)
+- [AI resume screening](https://hiregen.com/AI/resume-screening)
+- [AI candidate matching](https://hiregen.com/AI/candidate-matching)
+- [Pricing](https://hiregen.com/pricing)
+
+## Guides
+- [What is recruitment? Process, funnel and metrics](https://hiregen.com/blog/what-is-recruitment-process-funnel-and-metrics-with-formulas)
+- [What is an ATS?](https://hiregen.com/blog/what-is-an-ats-complete-guide-to-applicant-tracking-systems-2026)
+- [AI recruitment statistics 2026](https://hiregen.com/blog/ai-recruitment-statistics-2026-50-data-points-every-hr-leader-needs)
+- [HireGen vs Greenhouse](https://hiregen.com/blog/hiregen-vs-greenhouse-full-comparison-for-2026)
+- [HireGen vs Lever](https://hiregen.com/blog/hiregen-vs-lever-full-comparison-for-2026)
+- [HireGen Academy – free AI recruitment course](https://hiregen.com/academy/)
+
+## Tools
+- [Cost-per-hire calculator](https://hiregen.com/resources/cost-per-hire)
+- [Time-to-hire calculator](https://hiregen.com/resources/time-to-hire)
+- [Recruitment ROI calculator](https://hiregen.com/resources/recruitment-roi)

@@ -1,0 +1,71 @@
+  <footer class="marketing-footer">
+    <div class="wrap">
+      <div class="foot">
+        <div>
+          <a href="{{ url_for('index') }}" aria-label="HireGen home"><img class="logo-foot" src="/static/images/logo.webp" alt="HireGen" width="123" height="24" loading="lazy"></a>
+          <p style="margin-top:16px;max-width:34ch">AI recruitment software with a free applicant tracking system, AI screening and branded careers pages.</p>
+          <form class="news" id="newsletter-form">
+            <label class="sr" for="nl-email">Email address</label>
+            <input id="nl-email" type="email" required placeholder="Work email" autocomplete="email">
+            <button class="btn btn--primary" type="submit">Subscribe</button>
+          </form>
+          <p id="nl-msg" role="status">Monthly recruitment insights. Unsubscribe anytime.</p>
+        </div>
+        <nav aria-labelledby="f1"><p class="fh" id="f1">Products</p><ul>
+          <li><a href="{{ url_for('recruitment_software_product') }}">Recruitment software</a></li>
+          <li><a href="{{ url_for('applicant_tracking_product') }}">Applicant tracking system</a></li>
+          <li><a href="{{ url_for('recruitment_crm_product') }}">Recruitment CRM</a></li>
+          <li><a href="{{ url_for('staffing_software_product') }}">Staffing software</a></li>
+          <li><a href="{{ url_for('job_board_product') }}">Job board software</a></li>
+        </ul></nav>
+        <nav aria-labelledby="f2"><p class="fh" id="f2">AI tools</p><ul>
+          <li><a href="{{ url_for('ai_resume_screening') }}">AI resume screening</a></li>
+          <li><a href="{{ url_for('ai_candidate_matching') }}">AI candidate matching</a></li>
+          <li><a href="{{ url_for('ai_job_matching') }}">AI job matching</a></li>
+          <li><a href="{{ url_for('ai_interview') }}">AI interview</a></li>
+          <li><a href="{{ url_for('ai_agents') }}">AI recruiting agents</a></li>
+          <li><a href="{{ url_for('recruitment_chatbots') }}">Recruitment chatbots</a></li>
+        </ul></nav>
+        <nav aria-labelledby="f3"><p class="fh" id="f3">Services</p><ul>
+          <li><a href="{{ url_for('ai_recruitment_service') }}">AI recruitment</a></li>
+          <li><a href="{{ url_for('candidate_screening_service') }}">Candidate screening</a></li>
+          <li><a href="{{ url_for('resume_parsing_service') }}">Resume parsing</a></li>
+          <li><a href="{{ url_for('career_site_service') }}">Career site builder</a></li>
+          <li><a href="{{ url_for('interview_scheduling_service') }}">Interview scheduling</a></li>
+        </ul></nav>
+        <nav aria-labelledby="f4"><p class="fh" id="f4">Company</p><ul>
+          <li><a href="{{ url_for('about_us') }}">About</a></li>
+          <li><a href="{{ url_for('user_view_plan') }}">Pricing</a></li>
+          <li><a href="{{ url_for('all_cms_post') }}">Blog</a></li>
+          <li><a href="{{ url_for('resources_index') }}">Resources</a></li>
+          <li><a href="{{ url_for('academy.index') }}">Academy</a></li>
+          <li><a href="{{ url_for('homepage_contactus_submission') }}">Contact</a></li>
+        </ul></nav>
+      </div>
+      <div class="legal">
+        <span>© 2026 HireGen. All rights reserved.</span>
+        <nav aria-label="Legal">
+          <a href="{{ url_for('privacy_policy') }}">Privacy policy</a>
+          <a href="{{ url_for('terms_of_service') }}">Terms of service</a>
+          <a href="{{ url_for('faqs') }}">FAQ</a>
+          <a href="{{ url_for('sitemap_table') }}">Sitemap</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("newsletter-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var input = this.querySelector("input"), btn = this.querySelector("button"), msg = document.getElementById("nl-msg");
+      var email = input.value.trim(); if (!email) return;
+      input.disabled = btn.disabled = true; btn.textContent = "Subscribing…";
+      try {
+        var r = await fetch({{ url_for("subscribe_newsletter") | tojson }}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({email: email})});
+        var data = {}; try { data = await r.json(); } catch (_) {}
+        if (r.ok && data === "success") { btn.textContent = "Subscribed"; msg.textContent = "You're subscribed. Look out for the next issue in your inbox."; window.dataLayer && dataLayer.push({event: "newsletter_signup"}); return; }
+        msg.textContent = "We couldn't subscribe that address. Check it and try again.";
+      } catch (_) { msg.textContent = "We couldn't reach the server. Check your connection and try again."; }
+      input.disabled = btn.disabled = false; btn.textContent = "Subscribe";
+    });
+  </script>
