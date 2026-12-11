@@ -2,8 +2,22 @@ from job_quota_client import JobPostingLimitError, raise_job_limit_error
 import json
 import pprint
 from flask import abort
+from flask_login import current_user
 import requests
 import constants
+
+
+def download_jobseeker_media(media_id, access_token):
+    return requests.get(constants.BASE_URL + f"/jobseeker-media/{media_id}",
+                        headers={"Authorization": f"Bearer {access_token}"},
+                        stream=True, timeout=(3, 30))
+
+
+def authenticated_headers():
+    return {
+        "Authorization": f"Bearer {current_user.id}",
+        "Content-Type": "application/json",
+    }
 
 
 def user_login(email, password, client_ip: str = None):
@@ -308,7 +322,7 @@ def forgot_password(email):
     }
 
     try:
-        response = requests.post(constants.BASE_URL + '/forgot-password', params=data, headers=headers)
+        response = requests.post(constants.BASE_URL + '/forgot-password', json=data, headers=headers, timeout=(3, 15))
         print(response.text)
         return response
     except requests.exceptions.HTTPError as errh:
@@ -333,7 +347,7 @@ def reset_password(token, new_password):
     }
 
     try:
-        response = requests.post(constants.BASE_URL + '/reset-password', params=data, headers=headers)
+        response = requests.post(constants.BASE_URL + '/reset-password', json=data, headers=headers, timeout=(3, 15))
         print(response.text)
         return response
     except requests.exceptions.HTTPError as errh:
@@ -628,7 +642,7 @@ def admin_get_all_companies():
     print("trying")
     try:
         print("try")
-        response = requests.get(constants.BASE_URL + '/companies/')
+        response = requests.get(constants.BASE_URL + '/companies/', headers=authenticated_headers(), timeout=(3, 15))
         return response
     except requests.exceptions.HTTPError as errh:
         print(f"HTTP Error: {errh}")
@@ -672,7 +686,7 @@ def admin_delete_job(job_id, access_token):
 
 def admin_delete_company(company_id: int):
     try:
-        response = requests.delete(constants.BASE_URL + f'/companies/delete-company/{company_id}')
+        response = requests.delete(constants.BASE_URL + f'/companies/delete-company/{company_id}', headers=authenticated_headers(), timeout=(3, 15))
         return response
     except requests.exceptions.HTTPError as errh:
         print(f"HTTP Error: {errh}")
@@ -686,7 +700,7 @@ def admin_delete_company(company_id: int):
 
 def admin_get_any_company(company_id: int):
     try:
-        response = requests.get(constants.BASE_URL + f'/companies/{company_id}')
+        response = requests.get(constants.BASE_URL + f'/company/{company_id}')
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -699,17 +713,17 @@ def admin_get_any_company(company_id: int):
         print(f"An unexpected error occurred: {err}")
 
 
-def admin_edit_any_company(company_id, name, location):
+def admin_edit_any_company(company_id, name, website_url):
     print("trying")
 
     data = {
         "name": name,
-        "location": location
+        "website_url": website_url
     }
 
     try:
         print("try")
-        response = requests.put(constants.BASE_URL + f'/companies/update-company/{company_id}', params=data)
+        response = requests.put(constants.BASE_URL + f'/companies/update-company/{company_id}', params=data, headers=authenticated_headers(), timeout=(3, 15))
         return response
     except requests.exceptions.HTTPError as errh:
         print(f"HTTP Error: {errh}")
@@ -823,9 +837,6 @@ def get_all_plans():
 def create_plan(plan_name, duration, price, job_postings, features, stripe_product_id=None, stripe_price_id=None):
     print("Inside API call for creating a plan")
 
-    headers = {
-        'Content-Type': 'application/json',
-    }
 
     data = {
         "plan_name": plan_name,
@@ -843,7 +854,7 @@ def create_plan(plan_name, duration, price, job_postings, features, stripe_produ
     }
 
     try:
-        response = requests.post(constants.BASE_URL + '/plans/create-plan', json=data, headers=headers)
+        response = requests.post(constants.BASE_URL + '/plans/create-plan', json=data, headers=authenticated_headers(), timeout=(3, 15))
         response.raise_for_status()  # Raises an HTTPError for bad responses (4xx and 5xx)
 
         if response.status_code == 200:
@@ -867,7 +878,7 @@ def create_plan(plan_name, duration, price, job_postings, features, stripe_produ
 
 def delete_plan(plan_id: int):
     try:
-        response = requests.delete(constants.BASE_URL + f'/plans/delete-plan/{plan_id}')
+        response = requests.delete(constants.BASE_URL + f'/plans/delete-plan/{plan_id}', headers=authenticated_headers(), timeout=(3, 15))
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -905,7 +916,7 @@ def update_plan(plan_id: int, plan_name: str, time_period: str, fees: int, num_r
     }
     try:
         print("try")
-        response = requests.put(constants.BASE_URL + f'/plans/update-plan/{plan_id}', json=data)
+        response = requests.put(constants.BASE_URL + f'/plans/update-plan/{plan_id}', json=data, headers=authenticated_headers(), timeout=(3, 15))
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -948,7 +959,7 @@ def start_subscription(plan_id, stripe_token, access_token):
 def cancel_subscription(subscription_id):
     try:
         print("try")
-        response = requests.post(constants.BASE_URL + f'/subscriptions/{subscription_id}/cancel')
+        response = requests.post(constants.BASE_URL + f'/subscriptions/{subscription_id}/cancel', headers=authenticated_headers(), timeout=(3, 15))
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -964,7 +975,7 @@ def cancel_subscription(subscription_id):
 def resume_subscription(subscription_id):
     try:
         print("try")
-        response = requests.post(constants.BASE_URL + f'/subscriptions/{subscription_id}/resume')
+        response = requests.post(constants.BASE_URL + f'/subscriptions/{subscription_id}/resume', headers=authenticated_headers(), timeout=(3, 15))
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -2336,26 +2347,14 @@ def delete_page(page_id, access_token):
         print(f"An unexpected error occurred: {err}")
 
 
-def get_user_from_google_login(user_info):
-
+def get_user_from_google_login(id_token):
     try:
-        response = requests.get(constants.BASE_URL + '/get-google-user-info', json=user_info)
-        print("Response Status Code:", response.status_code)
-        if response.status_code == 200:
-            result = response.json()
-            return result
-        else:
-            print("API Error:", response.text)  # Debug: Print error message from API
-    except requests.exceptions.HTTPError as errh:
-        print(f"HTTP Error: {errh}")
-    except requests.exceptions.ConnectionError as errc:
-        print(f"Error Connecting: {errc}")
-    except requests.exceptions.Timeout as errt:
-        print(f"Timeout Error: {errt}")
-    except requests.exceptions.RequestException as err:
-        print(f"An unexpected error occurred: {err}")
-
-#################################### FORM BUILDER ##############################################################
+        response = requests.post(constants.BASE_URL + "/get-google-user-info",
+                                 json={"id_token": id_token}, timeout=(3, 15))
+        response.raise_for_status()
+        return response.json()
+    except (requests.RequestException, ValueError):
+        return None
 
 
 def create_form(form_name, form_unique_id, form_html, access_token):
@@ -2758,7 +2757,7 @@ def update_application_status(application_id, new_status, stage_id, stage_name):
             "stage_id": stage_id,
             "stage_name": stage_name
         }
-        response = requests.post(constants.BASE_URL + f'/update-job-application-status', json=data)
+        response = requests.post(constants.BASE_URL + f'/update-job-application-status', json=data, headers=authenticated_headers(), timeout=(3, 15))
         print("Response Status Code:", response.status_code)  # Debug: Print status code
         if response.status_code == 200:
             result = response.json()
@@ -2888,7 +2887,7 @@ def employer_view_jobseeker(jobseeker_id):
     # headers = {'Authorization': f'Bearer {access_token}'}
 
     try:
-        response = requests.get(constants.BASE_URL + f'/get-jobseeker-profile-for-employer/{jobseeker_id}')
+        response = requests.get(constants.BASE_URL + f'/get-jobseeker-profile-for-employer/{jobseeker_id}', headers=authenticated_headers(), timeout=(3, 15))
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -3135,7 +3134,7 @@ def get_filtered_jobs(access_token:str = None, country:str = None, state:str = N
 
 def get_filtered_applicants(params):
     try:
-        response = requests.get(constants.BASE_URL + f'/applicants/filter', params=params)
+        response = requests.get(constants.BASE_URL + f'/applicants/filter', params=params, headers=authenticated_headers(), timeout=(3, 15))
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -3175,7 +3174,7 @@ def get_filtered_jobseekers(jobseeker_id=None, name=None, email=None, phone_no=N
         'phone_number': phone_no
     }
     try:
-        response = requests.get(constants.BASE_URL + f'/jobseeker/filter/', params=params)
+        response = requests.get(constants.BASE_URL + f'/jobseeker/filter/', params=params, headers=authenticated_headers(), timeout=(3, 15))
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -3191,7 +3190,7 @@ def get_filtered_jobseekers(jobseeker_id=None, name=None, email=None, phone_no=N
 def get_admin_stats():
     print('inside admin_stats api call')
     try:
-        response = requests.get(constants.BASE_URL + f'/admin/stats')
+        response = requests.get(constants.BASE_URL + f'/admin/stats', headers=authenticated_headers(), timeout=(3, 15))
         if response.status_code == 200:
             return response.json()
     except requests.exceptions.HTTPError as errh:
@@ -3832,10 +3831,7 @@ def create_application_stage_log(log_data):
     :return: dict (created log)
     """
     url = constants.BASE_URL + "/application-log/"
-    headers = {
-        "Content-Type": "application/json"
-    }
-    response = requests.post(url, json=log_data, headers=headers)
+    response = requests.post(url, json=log_data, headers=authenticated_headers(), timeout=(3, 15))
     if response.status_code == 200:
         return response.json()
     else:
@@ -3850,10 +3846,7 @@ def update_application_stage_log(log_id, log_update_data):
     :return: dict (updated log)
     """
     url = constants.BASE_URL + f"/application-log/{log_id}"
-    headers = {
-        "Content-Type": "application/json"
-    }
-    response = requests.put(url, json=log_update_data, headers=headers)
+    response = requests.put(url, json=log_update_data, headers=authenticated_headers(), timeout=(3, 15))
     if response.status_code == 200:
         return response.json()
     else:
@@ -3867,7 +3860,7 @@ def get_application_stage_log_by_id(log_id):
     :return: dict (log)
     """
     url = constants.BASE_URL + f"/application-log/{log_id}"
-    response = requests.get(url)
+    response = requests.get(url, headers=authenticated_headers(), timeout=(3, 15))
     if response.status_code == 200:
         return response.json()
     else:
@@ -3881,7 +3874,7 @@ def get_application_stage_logs_by_application(job_application_id):
     :return: list of dicts (logs)
     """
     url = constants.BASE_URL + f"/application-log/by-application/{job_application_id}"
-    response = requests.get(url)
+    response = requests.get(url, headers=authenticated_headers(), timeout=(3, 15))
     if response.status_code == 200:
         return response.json()
     else:
@@ -3900,7 +3893,7 @@ def get_application_stage_log_by_application_and_stage(job_application_id, stage
         "job_application_id": job_application_id,
         "stage_id": stage_id
     }
-    response = requests.get(url, params=params)
+    response = requests.get(url, params=params, headers=authenticated_headers(), timeout=(3, 15))
     if response.status_code == 200:
         return response.json()
     else:

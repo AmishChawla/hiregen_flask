@@ -30,7 +30,7 @@
 
             <tr>
 <!--              <a href="{{ url_for('admin_view_user_profile', user_id=row.id) }}">-->
-                 <td class="clickable"> <a href="{{ root_url + row.file_url }}"> {{ row.filename }} </a></td>
+                 <td class="clickable"> <a href="{{ url_for('download_jobseeker_resume', media_id=row.id) }}"> {{ row.filename }} </a></td>
 
                 <td>
     <a data-bs-toggle="modal" data-bs-target="#deleteModal_{{ row.id }}"><i class="bi bi-trash3-fill " style="color:#6b1313; font-size: 1.5rem"></i></a>

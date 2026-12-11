@@ -104,7 +104,7 @@
             </div>
         </div>
 
-<script src="https://www.google.com/recaptcha/api.js?render=6LfjmMUqAAAAAM5YMYcXwGqaUN6mK8UAG4j0zjrT"></script>
+<script src="https://www.google.com/recaptcha/api.js?render={{ recaptcha_site_key | urlencode }}"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
     function toggleMenu() {
@@ -118,7 +118,7 @@
                 e.preventDefault(); // Prevent default form submission
     
                 function executeRecaptchaAndSubmit() {
-                    grecaptcha.execute('6LfjmMUqAAAAAM5YMYcXwGqaUN6mK8UAG4j0zjrT', { action: 'submit' }).then(function (token) {
+                    grecaptcha.execute({{ recaptcha_site_key | tojson }}, { action: 'submit' }).then(function (token) {
                         console.log('Generated reCAPTCHA token:', token);
                         document.getElementById('g-recaptcha-response').value = token;
                         const form = document.getElementById('employer-register-form');

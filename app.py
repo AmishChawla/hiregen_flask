@@ -2,6 +2,9 @@ import csv
 from datetime import datetime, timedelta
 import json
 import os
+import secrets
+from requests import RequestException
+from urllib.parse import urlencode
 from io import StringIO, BytesIO
 import csv
 import ast
@@ -47,7 +50,9 @@ app.register_blueprint(newsletter_admin)
 app.register_blueprint(crm_admin)
 app.register_blueprint(resource_pages)
 CORS(app, resources={r"/static/*": {"origins": "*"}})
-app.config['SECRET_KEY'] = 'your_secret_key'
+app.config["SECRET_KEY"] = os.environ.get("FLASK_SECRET_KEY")
+if not app.config["SECRET_KEY"] or len(app.config["SECRET_KEY"]) < 32:
+    raise RuntimeError("Set FLASK_SECRET_KEY to a random value of at least 32 characters")
 # csrf = CSRFProtect(app)
 #TODO CHANGE TO 'hiregen.com' before deploying
 # app.config['SERVER_NAME'] = 'localhost.com:3000'  # Base domain for subdomains
@@ -326,18 +331,25 @@ def login():
 
 @app.route('/google-login')
 def google_login():
-    return redirect(constants.AUTHORIZATION_BASE_URL + '?response_type=code&client_id=' + constants.GOOGLE_CLIENT_ID +
-                    '&redirect_uri=' + constants.REDIRECT_URI + '&scope=email%20profile')
+    state = secrets.token_urlsafe(32)
+    session["google_oauth_state"] = state
+    params = urlencode({
+        "response_type": "code",
+        "client_id": constants.GOOGLE_CLIENT_ID,
+        "redirect_uri": constants.REDIRECT_URI,
+        "scope": "openid email profile",
+        "state": state,
+    })
+    return redirect(f"{constants.AUTHORIZATION_BASE_URL}?{params}")
 
 @app.route('/callback')
 def callback():
     import requests
-    error = request.args.get('error')
-    if error:
-        # Handle the error, e.g., log it or redirect to an error page
-        print(f"OAuth2 Error: {error}")
-        return redirect(url_for('login'))
-    code = request.args.get('code')
+    expected_state = session.pop("google_oauth_state", None)
+    state = request.args.get("state", "")
+    code = request.args.get("code")
+    if not expected_state or state != expected_state or not code or request.args.get("error"):
+        return redirect(url_for("login"))
     params = {
         'code': code,
         'client_id': constants.GOOGLE_CLIENT_ID,
@@ -345,14 +357,16 @@ def callback():
         'redirect_uri': constants.REDIRECT_URI,
         'grant_type': 'authorization_code'
     }
-    token_response = requests.post(constants.TOKEN_URL, data=params)
-    access_token = token_response.json().get('access_token')
-    user_info_url = 'https://www.googleapis.com/oauth2/v1/userinfo?alt=json'
-    headers = {'Authorization': 'Bearer {}'.format(access_token)}
-    user_info_response = requests.get(user_info_url, headers=headers)
-    user_info = user_info_response.json()
-    print(user_info)
-    data = api_calls.get_user_from_google_login(user_info=user_info)
+    try:
+        token_response = requests.post(constants.TOKEN_URL, data=params, timeout=(3, 10))
+        token_response.raise_for_status()
+        id_token = token_response.json().get("id_token")
+    except (requests.RequestException, ValueError):
+        return redirect(url_for("login"))
+    data = api_calls.get_user_from_google_login(id_token) if id_token else None
+    if not data:
+        flash("Google sign-in failed. Try signing in with your HireGen password.")
+        return redirect(url_for("login"))
 
     id = data.get('id')
     token = data.get('access_token')
@@ -402,14 +416,20 @@ def callback():
 
 def verify_recaptcha(token):
     import requests
-    secret_key = "6LfjmMUqAAAAAJgO28h7Lb3vgzG3ed8YBhRacryN"  # Replace with your Secret Key
+    secret_key = constants.GOOGLE_RECAPTCHA_SECRET_KEY
+    if not secret_key or not token:
+        return False
     url = "https://www.google.com/recaptcha/api/siteverify"
     data = {
         "secret": secret_key,
         "response": token
     }
-    response = requests.post(url, data=data)
-    result = response.json()
+    try:
+        response = requests.post(url, data=data, timeout=(3, 10))
+        response.raise_for_status()
+        result = response.json()
+    except (requests.RequestException, ValueError):
+        return False
     # Return True only if verification succeeded and the score indicates a human (>= 0.5)
     return result.get("success", False) and result.get("score", 0.0) >= 0.5
 
@@ -486,7 +506,7 @@ def register():
         else:
             flash('Registration unsuccessful. Please check username, email and password.', category='error')
 
-    return render_template('register.html', form=form)
+    return render_template('register.html', form=form, recaptcha_site_key=constants.GOOGLE_RECAPTCHA_SITE_KEY or '6LfjmMUqAAAAAM5YMYcXwGqaUN6mK8UAG4j0zjrT')
 
 
 @app.route("/employer/demo-login", methods=['GET', 'POST'])
@@ -935,8 +955,7 @@ def forgot_password():
     if form.validate_on_submit():
         email = form.email.data
         response = api_calls.forgot_password(email)
-        print(response.status_code)
-        if (response.status_code == 200):
+        if response is not None and response.ok:
             return render_template('mail_success.html')
     return render_template('forgot_password.html', form=form)
 
@@ -947,8 +966,7 @@ def reset_password(token):
     if form.validate_on_submit():
         new_password = form.new_password.data
         response = api_calls.reset_password(token, new_password)
-        print(response.status_code)
-        if (response.status_code == 200):
+        if response is not None and response.ok:
             if current_user.is_authenticated:
                 flash("Password updated successfully")
                 return redirect(url_for('logout'))
@@ -1015,6 +1033,8 @@ def admin_edit_user_profile(user_id):
 @app.route("/admin/companies", methods=['GET', 'POST'])
 @login_required
 def list_of_companies():
+    if current_user.role != "admin":
+        abort(403)
     response = api_calls.admin_get_all_companies()
     if (response.status_code == 200):
         result = response.json()
@@ -1025,6 +1045,8 @@ def list_of_companies():
 @app.route("/admin/delete-company/<company_id>", methods=['GET', 'POST'])
 @login_required
 def admin_delete_company(company_id):
+    if current_user.role != "admin":
+        abort(403)
     result = api_calls.admin_delete_company(company_id=company_id)
     if (result.status_code == 200):
         return redirect(url_for('list_of_companies'))
@@ -1033,6 +1055,8 @@ def admin_delete_company(company_id):
 @app.route("/admin/edit-company/<company_id>", methods=['GET', 'POST'])
 @login_required
 def admin_edit_company(company_id):
+    if current_user.role != "admin":
+        abort(403)
     form = forms.AdminEditCompanyForm()
     result = api_calls.admin_get_any_company(company_id)
     name = result["name"]
@@ -2487,6 +2511,31 @@ def user_all_medias():
     print(result)
 
     return render_template('user_all_media.html', result=result, root_url=root_url)
+
+
+@app.route("/jobseeker/resume/<int:media_id>")
+@login_required
+def download_jobseeker_resume(media_id):
+    try:
+        upstream = api_calls.download_jobseeker_media(media_id, current_user.id)
+    except RequestException:
+        abort(502)
+    if not upstream.ok:
+        status_code = upstream.status_code
+        upstream.close()
+        abort(status_code if status_code in (401, 403, 404) else 502)
+
+    def download():
+        with upstream:
+            yield from upstream.iter_content(chunk_size=65536)
+
+    response = Response(download(), content_type="application/octet-stream", headers={
+        "Content-Disposition": upstream.headers.get("Content-Disposition", "attachment"),
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
+    response.call_on_close(upstream.close)
+    return response
 
 
 @app.route("/jobseeker/delete_resume/<media_id>", methods=['GET', 'POST'])
@@ -4439,7 +4488,10 @@ def jobs_filter():
 
 
 @app.route('/applicants/filter', methods=['GET', 'POST'])
+@login_required
 def applicants_filter():
+    if current_user.role != "admin":
+        abort(403)
     job_types = static_dropdowns.job_types
     industries = static_dropdowns.industries
     companies = api_calls.admin_get_all_companies()
@@ -4477,7 +4529,10 @@ def applicants_filter():
     return render_template('admin/applicant_search.html', job_types=job_types, companies=companies, industries=industries)
 
 @app.route('/applicants/search', methods=['GET', 'POST'])
+@login_required
 def applicants_search():
+    if current_user.role != "admin":
+        abort(403)
     job_types = static_dropdowns.job_types
     industries = static_dropdowns.industries
     companies = api_calls.admin_get_all_companies()
@@ -4611,7 +4666,10 @@ def employer_applicants_search():
 
 
 @app.route('/jobseeker/filter', methods=['GET', 'POST'])
+@login_required
 def jobseekers_filter():
+    if current_user.role != "admin":
+        abort(403)
     if request.method == 'GET':
         # Extract query parameters
         name = request.args.get('name')
@@ -4633,7 +4691,10 @@ def jobseekers_filter():
 
 
 @app.route('/jobseeker/search', methods=['GET', 'POST'])
+@login_required
 def jobseekers_search():
+    if current_user.role != "admin":
+        abort(403)
     if request.method == 'GET':
         # Extract query parameters
         name = request.args.get('name')
